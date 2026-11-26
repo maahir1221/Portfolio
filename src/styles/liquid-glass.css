@@ -1,0 +1,187 @@
+/*!
+ * Liquid Glass — Warm Espresso & Terracotta adaptation.
+ * Based on the Liquid Glass skill CSS layer:
+ *   1. Ambient radial backdrop so glass has warm tonal variation behind it.
+ *   2. Colorless/warm-neutral translucent tint + three-part inset rim highlights.
+ *   3. Chromium SVG displacement filter refraction (via LiquidGlassSurface),
+ *      with clean CSS backdrop-filter blur fallback everywhere else.
+ */
+
+:root {
+  --color-coffee: #493326;
+  --color-espresso: #302119;
+  --color-espresso-deep: #1e140f;
+  --color-cream: #f5ebdd;
+  --color-beige: #d9c3a5;
+  --color-sand: #c7a77d;
+  --color-terracotta: #c46d4e;
+  --color-terracotta-light: #e38c70;
+
+  --glass-radius: 14px;
+  --glass-radius-lg: 22px;
+  --glass-radius-full: 9999px;
+
+  --glass-duration: 200ms;
+  --glass-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[data-theme='dark'],
+:root {
+  color-scheme: dark;
+
+  /* Coffee-tinted subtle glass surface with warm specular highlights */
+  --glass-tint-top: rgba(73, 51, 38, 0.30);
+  --glass-tint-bottom: rgba(48, 33, 25, 0.18);
+  --glass-tint-top-hover: rgba(199, 167, 125, 0.16);
+  --glass-tint-bottom-hover: rgba(73, 51, 38, 0.32);
+
+  /* Rim: natural light reflections along upper edge & inner bezel */
+  --glass-rim-top: rgba(245, 235, 221, 0.36);
+  --glass-rim-hairline: rgba(217, 195, 165, 0.13);
+  --glass-rim-bottom: rgba(199, 167, 125, 0.08);
+  --glass-diffusion: radial-gradient(120% 65% at 50% 0%, rgba(245, 235, 221, 0.09), transparent 58%);
+
+  --glass-border: rgba(217, 195, 165, 0.19);
+  --glass-border-hover: rgba(217, 195, 165, 0.38);
+  --glass-shadow: 0 14px 36px rgba(15, 9, 6, 0.44), 0 1px 0 rgba(245, 235, 221, 0.04);
+  --glass-shadow-hover: 0 18px 42px rgba(15, 9, 6, 0.52), 0 0 22px rgba(227, 140, 112, 0.09);
+
+  --glass-menu-surface: #281b14;
+  --glass-menu-shadow: 0 18px 44px rgba(10, 6, 4, 0.62),
+    0 4px 12px rgba(10, 6, 4, 0.38);
+
+  --glass-page-bg: #1d130e;
+  --glass-page-fg: #f5ebdd;
+
+  /* Warm ambient glows behind the hero so glass surfaces pick up rich depth */
+  --glass-mesh-terracotta: rgba(196, 109, 78, 0.17);
+  --glass-mesh-terracotta-soft: rgba(227, 140, 112, 0.09);
+  --glass-mesh-coffee: rgba(73, 51, 38, 0.46);
+  --glass-mesh-espresso: rgba(48, 33, 25, 0.65);
+  --glass-mesh-sand: rgba(199, 167, 125, 0.07);
+}
+
+/* ─────────────────────────────────────────────────────────
+   Ambient backdrop — required so glass refracts real warmth
+   ───────────────────────────────────────────────────────── */
+.liquid-glass-backdrop {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--glass-page-bg);
+  color: var(--glass-page-fg);
+}
+
+.liquid-glass-backdrop::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(46rem 42rem at 50% 42%, var(--glass-mesh-terracotta), transparent 64%),
+    radial-gradient(34rem 28rem at 50% 24%, var(--glass-mesh-terracotta-soft), transparent 60%),
+    radial-gradient(58rem 34rem at 16% 12%, var(--glass-mesh-coffee), transparent 65%),
+    radial-gradient(54rem 34rem at 86% 14%, var(--glass-mesh-espresso), transparent 65%),
+    radial-gradient(44rem 26rem at 50% 0%, var(--glass-mesh-sand), transparent 62%);
+}
+
+/* ─────────────────────────────────────────────────────────
+   Panel tier — paired with SVG displacement refraction
+   ───────────────────────────────────────────────────────── */
+.liquid-glass {
+  position: relative;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--glass-radius);
+  background:
+    var(--glass-diffusion),
+    linear-gradient(180deg, var(--glass-tint-top), var(--glass-tint-bottom));
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-rim-top),
+    inset 0 0 0 1px var(--glass-rim-hairline),
+    inset 0 -1px 0 var(--glass-rim-bottom);
+  backdrop-filter: blur(11px) saturate(132%);
+  -webkit-backdrop-filter: blur(11px) saturate(132%);
+}
+
+.liquid-glass--hover {
+  transition:
+    transform var(--glass-duration) var(--glass-ease),
+    border-color var(--glass-duration) var(--glass-ease),
+    box-shadow var(--glass-duration) var(--glass-ease),
+    background var(--glass-duration) var(--glass-ease);
+}
+
+.liquid-glass--hover:hover {
+  border-color: var(--glass-border-hover);
+  background:
+    var(--glass-diffusion),
+    linear-gradient(
+      180deg,
+      var(--glass-tint-top-hover),
+      var(--glass-tint-bottom-hover)
+    );
+  box-shadow:
+    var(--glass-shadow-hover),
+    inset 0 1px 0 rgba(245, 235, 221, 0.45),
+    inset 0 0 0 1px rgba(217, 195, 165, 0.18),
+    inset 0 -1px 0 var(--glass-rim-bottom);
+  transform: translateY(-1.5px);
+}
+
+/* ─────────────────────────────────────────────────────────
+   Chip tier — CSS-only frosted glass for badges & pills
+   ───────────────────────────────────────────────────────── */
+.liquid-glass-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--glass-radius-full);
+  background:
+    var(--glass-diffusion),
+    linear-gradient(180deg, var(--glass-tint-top), var(--glass-tint-bottom));
+  box-shadow:
+    0 10px 26px rgba(15, 9, 6, 0.32),
+    inset 0 1px 0 var(--glass-rim-top),
+    inset 0 0 0 1px var(--glass-rim-hairline),
+    inset 0 -1px 0 var(--glass-rim-bottom);
+  backdrop-filter: blur(11px) saturate(130%);
+  -webkit-backdrop-filter: blur(11px) saturate(130%);
+  transition:
+    border-color var(--glass-duration) var(--glass-ease),
+    box-shadow var(--glass-duration) var(--glass-ease),
+    background var(--glass-duration) var(--glass-ease);
+}
+
+.liquid-glass-chip:hover {
+  border-color: var(--glass-border-hover);
+  box-shadow:
+    0 12px 30px rgba(15, 9, 6, 0.38),
+    inset 0 1px 0 rgba(245, 235, 221, 0.42),
+    inset 0 0 0 1px rgba(217, 195, 165, 0.16);
+}
+
+/* ─────────────────────────────────────────────────────────
+   Menu tier — popovers, mobile drawer, command overlay
+   ───────────────────────────────────────────────────────── */
+.liquid-glass-menu {
+  background: color-mix(in srgb, var(--glass-menu-surface) 78%, transparent);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--glass-radius);
+  box-shadow:
+    var(--glass-menu-shadow),
+    inset 0 1px 0 var(--glass-rim-top);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-glass--hover,
+  .liquid-glass-chip {
+    transition-duration: 0.01ms;
+  }
+  .liquid-glass--hover:hover {
+    transform: none;
+  }
+}
