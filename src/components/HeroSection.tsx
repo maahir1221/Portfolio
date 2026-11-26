@@ -6,7 +6,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, Briefcase, Download, MapPin, X } from 'lucide-react';
 import { PORTFOLIO_CONFIG } from '@/data/portfolio';
 import { useLiquidGlass } from '@/components/LiquidGlassSurface';
-import { WorkThresholdContent } from '@/components/WorkThresholdContent';
+import { useMagneticButton } from '@/hooks/useMagneticButton';
+import { GlassNameTypography } from '@/components/GlassNameTypography';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,6 +17,7 @@ const useIsomorphicLayoutEffect =
 export function HeroSection() {
   const { hero, brand } = PORTFOLIO_CONFIG;
   const scrollTrackRef = useRef<HTMLDivElement>(null);
+  const heroSectionRef = useRef<HTMLElement>(null);
   const badgesRowRef = useRef<HTMLDivElement>(null);
   const headlineBlockRef = useRef<HTMLDivElement>(null);
   const circleRef = useRef<HTMLDivElement>(null);
@@ -25,14 +27,20 @@ export function HeroSection() {
   const firstWordRef = useRef<HTMLSpanElement>(null);
   const lastWordRef = useRef<HTMLSpanElement>(null);
   const nextPortalRef = useRef<HTMLDivElement>(null);
-  const nextPortalContentRef = useRef<HTMLDivElement>(null);
 
+  const availabilityChipRef = useRef<HTMLDivElement>(null);
+  const locationChipRef = useRef<HTMLDivElement>(null);
+  const primaryCtaRef = useRef<HTMLAnchorElement>(null);
+  const primaryCtaInnerRef = useRef<HTMLSpanElement>(null);
   const resumeBtnRef = useRef<HTMLButtonElement>(null);
   const resumeLinkRef = useRef<HTMLAnchorElement>(null);
   const [resumeHintOpen, setResumeHintOpen] = useState(false);
 
+  useLiquidGlass(availabilityChipRef, { refract: false });
+  useLiquidGlass(locationChipRef, { refract: false });
   useLiquidGlass(resumeBtnRef);
   useLiquidGlass(resumeLinkRef);
+  useMagneticButton(primaryCtaRef, primaryCtaInnerRef);
 
   useEffect(() => {
     if (!resumeHintOpen) return;
@@ -156,22 +164,22 @@ export function HeroSection() {
           0.42,
         );
 
-        // Phase C (0.66 -> 0.98): Circular clip-path opens cleanly over the full terracotta wipe
+        // Phase C (0.66 -> 0.92): Circular clip-path opens cleanly over the full terracotta wipe
+        // into matching Warm Ivory, then hands off (0.92 -> 0.98) so #work owns viewport & entrance animation.
         scrollTl.fromTo(
           nextPortalRef.current,
           { clipPath: 'circle(0% at 50% 42%)' },
           {
             clipPath: 'circle(140% at 50% 42%)',
             ease: 'power2.inOut',
-            duration: 0.32,
+            duration: 0.26,
           },
           0.66,
         );
-        scrollTl.fromTo(
-          nextPortalContentRef.current,
-          { opacity: 0, y: 20 },
-          { opacity: 1, y: 0, ease: 'power2.out', duration: 0.22 },
-          0.74,
+        scrollTl.to(
+          heroSectionRef.current,
+          { autoAlpha: 0, ease: 'power1.out', duration: 0.06 },
+          0.92,
         );
       }, track);
 
@@ -180,6 +188,12 @@ export function HeroSection() {
 
     mm.add('(prefers-reduced-motion: reduce)', () => {
       gsap.set(nextPortalRef.current, { clipPath: 'circle(0% at 50% 42%)' });
+      ScrollTrigger.create({
+        trigger: track,
+        start: 'bottom bottom',
+        onEnter: () => gsap.set(heroSectionRef.current, { autoAlpha: 0 }),
+        onLeaveBack: () => gsap.set(heroSectionRef.current, { autoAlpha: 1 }),
+      });
     });
 
     return () => mm.revert();
@@ -197,6 +211,7 @@ export function HeroSection() {
   return (
     <div ref={scrollTrackRef} className="relative z-20 h-[225svh] w-full">
       <section
+        ref={heroSectionRef}
         id="top"
         aria-label="Introduction"
         className="sticky top-0 flex h-[100svh] w-full flex-col justify-between overflow-hidden px-5 pt-20 pb-5 sm:px-8 lg:px-14 lg:pt-0 lg:pb-6"
@@ -217,13 +232,19 @@ export function HeroSection() {
           className="relative z-30 mx-auto flex w-full max-w-[1699px] flex-wrap items-center justify-between gap-2.5 lg:pt-[15.2vh]"
         >
           {/* Availability Badge (Liquid Glass Chip) */}
-          <div className="liquid-glass-chip max-w-full px-3 py-1.5 text-[11px] font-medium tracking-[0.01em] text-[#F5EBDD]/90 sm:px-3.5 sm:text-[12.5px]">
+          <div
+            ref={availabilityChipRef}
+            className="liquid-glass-chip max-w-full px-3 py-1.5 text-[11px] font-medium tracking-[0.01em] text-[#F5EBDD]/90 sm:px-3.5 sm:text-[12.5px]"
+          >
             <Briefcase size={13} strokeWidth={1.8} className="shrink-0 text-[#E38C70]" aria-hidden="true" />
             <span className="truncate">{hero.availability}</span>
           </div>
 
           {/* Location Badge (Liquid Glass Chip) */}
-          <div className="liquid-glass-chip px-3 py-1.5 text-[11px] font-medium tracking-[0.01em] text-[#F5EBDD]/90 sm:px-3.5 sm:text-[12.5px]">
+          <div
+            ref={locationChipRef}
+            className="liquid-glass-chip px-3 py-1.5 text-[11px] font-medium tracking-[0.01em] text-[#F5EBDD]/90 sm:px-3.5 sm:text-[12.5px]"
+          >
             <MapPin size={13} strokeWidth={1.8} className="shrink-0 text-[#E38C70]" aria-hidden="true" />
             <span>{hero.location}</span>
           </div>
@@ -244,14 +265,17 @@ export function HeroSection() {
             </h1>
 
             <div className="relative mt-6 flex flex-wrap items-center gap-3">
-              {/* Primary CTA — Solid Terracotta */}
+              {/* Primary CTA — Solid Terracotta with Viscous Magnetic Physics */}
               <a
+                ref={primaryCtaRef}
                 href={hero.primaryCta.href}
                 onClick={handleWorkClick}
-                className="inline-flex items-center gap-2 rounded-full bg-[#E38C70] px-5 py-3 text-[11px] font-bold uppercase tracking-[0.09em] text-[#1E140F] shadow-[0_10px_26px_rgba(196,109,78,0.34)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#C46D4E] hover:text-[#F5EBDD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5EBDD]"
+                className="inline-flex items-center rounded-full bg-[#E38C70] px-5 py-3 text-[11px] font-bold uppercase tracking-[0.09em] text-[#1E140F] shadow-[0_10px_26px_rgba(196,109,78,0.34)] transition-[background-color,color,box-shadow] duration-200 hover:bg-[#C46D4E] hover:text-[#F5EBDD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5EBDD]"
               >
-                <span>{hero.primaryCta.label}</span>
-                <ArrowUpRight size={14} strokeWidth={2.2} aria-hidden="true" />
+                <span ref={primaryCtaInnerRef} className="inline-flex items-center gap-2">
+                  <span>{hero.primaryCta.label}</span>
+                  <ArrowUpRight size={14} strokeWidth={2.2} aria-hidden="true" />
+                </span>
               </a>
 
               {/* Secondary CTA — Liquid Glass */}
@@ -360,53 +384,28 @@ export function HeroSection() {
           }}
         />
 
-        {/* Bottom Oversized Personal Name — Letter-by-letter entrance + Scroll-linked split */}
+        {/* Bottom Oversized Signature Liquid Glass Name */}
         <div className="relative z-30 mx-auto w-full max-w-[1699px] pt-1 lg:pt-0">
-          <p
-            aria-label={brand.name}
-            className="font-display flex select-none items-baseline justify-center whitespace-nowrap text-center text-[clamp(1.45rem,6.65vw,3.5rem)] sm:text-[clamp(2.6rem,8.2vw,5.8rem)] lg:text-[clamp(3.2rem,9.1vw,10.1rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.025em] text-[#D9C3A5]"
-          >
-            <span ref={firstWordRef} className="inline-flex will-change-transform">
-              {brand.firstName.split('').map((char, idx) => (
-                <span
-                  key={`first-${idx}`}
-                  data-letter="first"
-                  className="inline-block will-change-transform"
-                >
-                  {char}
-                </span>
-              ))}
-            </span>
-            <span className="inline-block w-[0.26em]" aria-hidden="true" />
-            <span ref={lastWordRef} className="inline-flex will-change-transform">
-              {brand.lastName.split('').map((char, idx) => (
-                <span
-                  key={`last-${idx}`}
-                  data-letter="last"
-                  className="inline-block will-change-transform"
-                >
-                  {char}
-                </span>
-              ))}
-            </span>
-          </p>
+          <GlassNameTypography
+            firstName={brand.firstName}
+            lastName={brand.lastName}
+            fullName={brand.name}
+            firstWordRef={firstWordRef}
+            lastWordRef={lastWordRef}
+          />
         </div>
 
-        {/* Circular Clip-Path Portal revealing the next section (#work) */}
+        {/* Circular Clip-Path Portal transitioning smoothly to Warm Ivory before handoff to #work */}
         <div
           ref={nextPortalRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[35] flex flex-col justify-center bg-[#231710] px-5 sm:px-8 lg:px-14"
+          className="pointer-events-none absolute inset-0 z-[35] bg-[#F7F1E7]"
           style={{
             clipPath: 'circle(0% at 50% 42%)',
             backgroundImage:
-              'radial-gradient(48rem 34rem at 50% 35%, rgba(196, 109, 78, 0.14), rgba(48, 33, 25, 0.35) 50%, transparent 78%)',
+              'radial-gradient(46rem 32rem at 76% 28%, rgba(217, 154, 145, 0.24), transparent 64%), radial-gradient(42rem 30rem at 22% 72%, rgba(120, 155, 154, 0.18), transparent 64%), radial-gradient(36rem 26rem at 50% 18%, rgba(232, 214, 185, 0.55), transparent 70%)',
           }}
-        >
-          <div ref={nextPortalContentRef}>
-            <WorkThresholdContent />
-          </div>
-        </div>
+        />
       </section>
     </div>
   );

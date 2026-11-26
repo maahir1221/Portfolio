@@ -21,9 +21,11 @@ function SocialIcon({ id }: { id: SocialLinkItem['id'] }) {
 
 function CircularGlassButton({
   item,
+  tone,
   onUnconfiguredClick,
 }: {
   item: SocialLinkItem;
+  tone: 'dark' | 'light';
   onUnconfiguredClick: (item: SocialLinkItem) => void;
 }) {
   const anchorRef = useRef<HTMLAnchorElement>(null);
@@ -32,8 +34,12 @@ function CircularGlassButton({
   useLiquidGlass(anchorRef);
   useLiquidGlass(buttonRef);
 
-  const sharedClasses =
-    'liquid-glass liquid-glass--hover inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full text-[#D9C3A5] hover:text-[#F5EBDD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E38C70] cursor-pointer';
+  const toneClasses =
+    tone === 'light'
+      ? 'liquid-glass--light text-[#302119]/80 hover:text-[#302119]'
+      : 'text-[#D9C3A5] hover:text-[#F5EBDD]';
+
+  const sharedClasses = `liquid-glass liquid-glass--hover inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C46D4E] cursor-pointer ${toneClasses}`;
 
   if (item.href) {
     const isExternal = item.href.startsWith('http');
@@ -69,10 +75,33 @@ function CircularGlassButton({
 export function Navbar() {
   const [activeHint, setActiveHint] = useState<SocialLinkItem | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [navTone, setNavTone] = useState<'dark' | 'light'>('dark');
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
 
   useLiquidGlass(mobileToggleRef);
+
+  useEffect(() => {
+    const updateTone = () => {
+      const workEl = document.getElementById('work');
+      if (!workEl) return;
+      const rect = workEl.getBoundingClientRect();
+      // HeroSection covers #work until scroll reaches the portal completion (~top of #work + 10px)
+      // Once #work is visible near the top navbar (y <= 56px and Hero bottom has passed or portal is open), switch to light tone
+      const heroTrack = document.getElementById('top')?.parentElement;
+      const heroRect = heroTrack?.getBoundingClientRect();
+      const portalDone = heroRect ? heroRect.bottom <= window.innerHeight + 60 : rect.top <= 56;
+      setNavTone(portalDone && rect.top <= 56 && rect.bottom > 56 ? 'light' : 'dark');
+    };
+
+    updateTone();
+    window.addEventListener('scroll', updateTone, { passive: true });
+    window.addEventListener('resize', updateTone, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateTone);
+      window.removeEventListener('resize', updateTone);
+    };
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -115,21 +144,29 @@ export function Navbar() {
             href="#top"
             onClick={(e) => handleNavClick(e, '#top')}
             aria-label="Maahir Bhavsar — Back to top"
-            className="inline-flex items-center rounded-md py-1 pr-2 transition-opacity duration-200 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E38C70]"
+            className="inline-flex items-center rounded-md py-1 pr-2 transition-opacity duration-200 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C46D4E]"
           >
-            <Monogram className="h-[24px] w-auto sm:h-[26px]" />
+            <Monogram tone={navTone} className="h-[24px] w-auto sm:h-[26px]" />
           </a>
         </div>
 
         {/* Center: Floating Liquid Glass Navigation Pill */}
         <nav aria-label="Primary navigation" className="hidden justify-center lg:flex">
-          <LiquidGlassSurface className="flex items-center gap-7 rounded-full px-6 py-2.5">
+          <LiquidGlassSurface
+            className={`flex items-center gap-7 rounded-full px-6 py-2.5 transition-colors duration-300 ${
+              navTone === 'light' ? 'liquid-glass--light' : ''
+            }`}
+          >
             {PORTFOLIO_CONFIG.navigation.map((item) => (
               <a
                 key={item.id}
                 href={item.href}
                 onClick={(e) => handleNavClick(e, item.href)}
-                className="text-[13px] font-medium tracking-[0.01em] text-[#D9C3A5]/85 transition-colors duration-200 hover:text-[#F5EBDD] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E38C70]"
+                className={`text-[13px] font-medium tracking-[0.01em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C46D4E] ${
+                  navTone === 'light'
+                    ? 'text-[#302119]/78 hover:text-[#302119]'
+                    : 'text-[#D9C3A5]/85 hover:text-[#F5EBDD]'
+                }`}
               >
                 {item.label}
               </a>
@@ -143,6 +180,7 @@ export function Navbar() {
             <div key={social.id} className={social.id === 'resume' ? 'hidden sm:inline-flex' : 'inline-flex'}>
               <CircularGlassButton
                 item={social}
+                tone={navTone}
                 onUnconfiguredClick={(clicked) =>
                   setActiveHint((prev) => (prev?.id === clicked.id ? null : clicked))
                 }
@@ -157,7 +195,9 @@ export function Navbar() {
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="liquid-glass liquid-glass--hover inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full text-[#F5EBDD] lg:hidden cursor-pointer"
+            className={`liquid-glass liquid-glass--hover inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full lg:hidden cursor-pointer ${
+              navTone === 'light' ? 'liquid-glass--light text-[#302119]' : 'text-[#F5EBDD]'
+            }`}
           >
             {mobileMenuOpen ? <X size={16} /> : <Menu size={16} />}
           </button>
