@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { FileText, Github, Linkedin, Mail, Menu, X } from 'lucide-react';
 import { PORTFOLIO_CONFIG, SocialLinkItem } from '@/data/portfolio';
 import { LiquidGlassSurface, useLiquidGlass } from '@/components/LiquidGlassSurface';
@@ -73,21 +74,29 @@ function CircularGlassButton({
 }
 
 export function Navbar() {
+  const pathname = usePathname();
+  const isHomePage = pathname === '/';
   const [activeHint, setActiveHint] = useState<SocialLinkItem | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [navTone, setNavTone] = useState<'dark' | 'light'>('dark');
+  const [navTone, setNavTone] = useState<'dark' | 'light'>(isHomePage ? 'dark' : 'light');
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
 
   useLiquidGlass(mobileToggleRef);
 
   useEffect(() => {
+    if (!isHomePage) {
+      setNavTone('light');
+      return;
+    }
+
     const updateTone = () => {
       const workEl = document.getElementById('work');
-      if (!workEl) return;
+      if (!workEl) {
+        setNavTone('dark');
+        return;
+      }
       const rect = workEl.getBoundingClientRect();
-      // HeroSection covers #work until scroll reaches the portal completion (~top of #work + 10px)
-      // Once #work is visible near the top navbar (y <= 56px and Hero bottom has passed or portal is open), switch to light tone
       const heroTrack = document.getElementById('top')?.parentElement;
       const heroRect = heroTrack?.getBoundingClientRect();
       const portalDone = heroRect ? heroRect.bottom <= window.innerHeight + 60 : rect.top <= 56;
@@ -101,7 +110,7 @@ export function Navbar() {
       window.removeEventListener('scroll', updateTone);
       window.removeEventListener('resize', updateTone);
     };
-  }, []);
+  }, [isHomePage]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -123,9 +132,11 @@ export function Navbar() {
     };
   }, []);
 
+  const resolveHref = (href: string) => (isHomePage || !href.startsWith('#') ? href : `/${href}`);
+
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     setMobileMenuOpen(false);
-    if (!href.startsWith('#')) return;
+    if (!isHomePage || !href.startsWith('#')) return;
     const targetId = href.slice(1);
     const targetEl = document.getElementById(targetId);
     if (targetEl) {
@@ -141,7 +152,7 @@ export function Navbar() {
         {/* Left: Personal Monogram */}
         <div className="flex items-center">
           <a
-            href="#top"
+            href={resolveHref('#top')}
             onClick={(e) => handleNavClick(e, '#top')}
             aria-label="Maahir Bhavsar — Back to top"
             className="inline-flex items-center rounded-md py-1 pr-2 transition-opacity duration-200 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C46D4E]"
@@ -160,7 +171,7 @@ export function Navbar() {
             {PORTFOLIO_CONFIG.navigation.map((item) => (
               <a
                 key={item.id}
-                href={item.href}
+                href={resolveHref(item.href)}
                 onClick={(e) => handleNavClick(e, item.href)}
                 className={`text-[13px] font-medium tracking-[0.01em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C46D4E] ${
                   navTone === 'light'
@@ -240,7 +251,7 @@ export function Navbar() {
           {PORTFOLIO_CONFIG.navigation.map((item) => (
             <a
               key={item.id}
-              href={item.href}
+              href={resolveHref(item.href)}
               onClick={(e) => handleNavClick(e, item.href)}
               className="rounded-lg px-3.5 py-2 text-sm font-medium text-[#D9C3A5] transition-colors hover:bg-[#F5EBDD]/8 hover:text-[#F5EBDD]"
             >

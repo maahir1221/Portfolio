@@ -6,7 +6,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, Briefcase, Download, MapPin, X } from 'lucide-react';
 import { PORTFOLIO_CONFIG } from '@/data/portfolio';
 import { useLiquidGlass } from '@/components/LiquidGlassSurface';
-import { useMagneticButton } from '@/hooks/useMagneticButton';
 import { GlassNameTypography } from '@/components/GlassNameTypography';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -30,8 +29,6 @@ export function HeroSection() {
 
   const availabilityChipRef = useRef<HTMLDivElement>(null);
   const locationChipRef = useRef<HTMLDivElement>(null);
-  const primaryCtaRef = useRef<HTMLAnchorElement>(null);
-  const primaryCtaInnerRef = useRef<HTMLSpanElement>(null);
   const resumeBtnRef = useRef<HTMLButtonElement>(null);
   const resumeLinkRef = useRef<HTMLAnchorElement>(null);
   const [resumeHintOpen, setResumeHintOpen] = useState(false);
@@ -40,7 +37,6 @@ export function HeroSection() {
   useLiquidGlass(locationChipRef, { refract: false });
   useLiquidGlass(resumeBtnRef);
   useLiquidGlass(resumeLinkRef);
-  useMagneticButton(primaryCtaRef, primaryCtaInnerRef);
 
   useEffect(() => {
     if (!resumeHintOpen) return;
@@ -265,17 +261,19 @@ export function HeroSection() {
             </h1>
 
             <div className="relative mt-6 flex flex-wrap items-center gap-3">
-              {/* Primary CTA — Solid Terracotta with Viscous Magnetic Physics */}
+              {/* Primary CTA — Solid Terracotta */}
               <a
-                ref={primaryCtaRef}
                 href={hero.primaryCta.href}
                 onClick={handleWorkClick}
-                className="inline-flex items-center rounded-full bg-[#E38C70] px-5 py-3 text-[11px] font-bold uppercase tracking-[0.09em] text-[#1E140F] shadow-[0_10px_26px_rgba(196,109,78,0.34)] transition-[background-color,color,box-shadow] duration-200 hover:bg-[#C46D4E] hover:text-[#F5EBDD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5EBDD]"
+                className="group inline-flex items-center gap-2 rounded-full bg-[#E38C70] px-5 py-3 text-[11px] font-bold uppercase tracking-[0.09em] text-[#1E140F] shadow-[0_10px_26px_rgba(196,109,78,0.34)] transition-[background-color,color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-[#C46D4E] hover:text-[#F5EBDD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5EBDD]"
               >
-                <span ref={primaryCtaInnerRef} className="inline-flex items-center gap-2">
-                  <span>{hero.primaryCta.label}</span>
-                  <ArrowUpRight size={14} strokeWidth={2.2} aria-hidden="true" />
-                </span>
+                <span>{hero.primaryCta.label}</span>
+                <ArrowUpRight
+                  size={14}
+                  strokeWidth={2.2}
+                  className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
               </a>
 
               {/* Secondary CTA — Liquid Glass */}

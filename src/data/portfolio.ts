@@ -12,27 +12,25 @@ export interface SocialLinkItem {
 }
 
 export interface ProjectShowcaseItem {
-  id: string;
+  id: 'surakshit' | 'cybertrace' | 'campusbus';
+  href: string;
   number: string;
   title: string;
+  subtitle: string;
   fullTitle?: string;
   category: string;
   status?: string;
   achievement?: string;
   description: string;
-  highlights?: readonly string[];
+  overview: string;
+  scopeNotes: readonly string[];
   technologies?: readonly string[];
-  layout: 'media-right' | 'media-left';
   coverVariant: 'surakshit' | 'cybertrace' | 'campusbus';
   coverEyebrow: string;
   coverCaption: string;
   image?: {
     src: string;
     alt: string;
-  } | null;
-  action?: {
-    label: string;
-    href: string;
   } | null;
 }
 
@@ -114,14 +112,23 @@ export const PORTFOLIO_CONFIG = {
     projects: [
       {
         id: 'surakshit',
+        href: '/work/surakshit',
         number: '01',
         title: 'SURAKSHIT',
+        subtitle: 'Intelligent Disaster Management System',
         fullTitle: 'Surakshit — Intelligent Disaster Management System',
-        category: 'AI/ML & Geospatial Platform',
+        category: 'AI / ML · Geospatial · Full Stack',
         status: 'Working integrated prototype',
         achievement: 'Smart India Hackathon 2026 — Internal Round Cleared',
         description:
           'An intelligent disaster management system combining machine learning and geospatial analysis to identify hazard-prone areas and support safer relocation planning.',
+        overview:
+          'SURAKSHIT brings together geospatial mapping and machine-learning risk modelling inside a unified full-stack prototype designed to evaluate flood- and hazard-prone zones and assist in safer relocation decisions.',
+        scopeNotes: [
+          'Geospatial hazard visualization built with React.js, Leaflet, and Tailwind CSS',
+          'Python & FastAPI backend service processing environmental features via Pandas and Scikit-learn',
+          'Working integrated prototype developed for Smart India Hackathon 2026 (Internal Round Cleared)',
+        ],
         technologies: [
           'React.js',
           'Vite',
@@ -133,41 +140,51 @@ export const PORTFOLIO_CONFIG = {
           'Pandas',
           'Scikit-learn',
         ],
-        layout: 'media-right',
         coverVariant: 'surakshit',
         coverEyebrow: 'Geospatial ML Prototype',
-        coverCaption: 'Hazard identification, flood prediction & safer relocation',
+        coverCaption: 'Hazard identification & safer relocation planning',
         image: null,
-        action: null,
       },
       {
         id: 'cybertrace',
+        href: '/work/cybertrace',
         number: '02',
         title: 'CYBERTRACE',
-        category: 'Cybersecurity / Web Development',
+        subtitle: 'Cybersecurity Web Experience',
+        category: 'Web Development · Cybersecurity',
         description:
           'A cybersecurity-focused web experience with a carefully structured and engaging digital interface.',
-        layout: 'media-left',
+        overview:
+          'CYBERTRACE explores clarity, hierarchy, and visual restraint for a cybersecurity web presence, pairing structured information architecture with an intentionally composed digital interface.',
+        scopeNotes: [
+          'Focused editorial structure tailored for cybersecurity communication',
+          'Clean dark slate contrast and disciplined visual hierarchy',
+        ],
         coverVariant: 'cybertrace',
-        coverEyebrow: 'Cybersecurity Interface',
-        coverCaption: 'Structured digital interface for cybersecurity',
+        coverEyebrow: 'Cybersecurity Web Interface',
+        coverCaption: 'Structured digital experience for cybersecurity',
         image: null,
-        action: null,
       },
       {
         id: 'campusbus',
+        href: '/work/campusbus',
         number: '03',
-        title: 'CampusBus',
-        category: 'Software Development',
-        status: 'In Development',
+        title: 'CAMPUSBUS',
+        subtitle: 'Campus Transportation Concept',
+        category: 'Concept · Development',
+        status: 'Project in Development',
         description:
           'A developing project exploring a better digital experience for campus transportation and student commuting.',
-        layout: 'media-right',
+        overview:
+          'CAMPUSBUS is an ongoing concept and software development effort focused on improving everyday clarity and usability around campus bus routes and student commuting.',
+        scopeNotes: [
+          'Early-stage concept and active exploration in campus transit usability',
+          'Focused on commuter clarity without unnecessary interface clutter',
+        ],
         coverVariant: 'campusbus',
-        coverEyebrow: 'Transit Experience',
-        coverCaption: 'Campus transportation & student commuting',
+        coverEyebrow: 'Campus Transit Concept',
+        coverCaption: 'Active development — student commuting exploration',
         image: null,
-        action: null,
       },
     ] satisfies ProjectShowcaseItem[],
   },

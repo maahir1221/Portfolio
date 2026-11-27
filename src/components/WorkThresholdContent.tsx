@@ -18,7 +18,7 @@ export function WorkThresholdContent({ animated = false }: WorkThresholdContentP
     const el = document.getElementById(targetId);
     if (el) {
       e.preventDefault();
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 
@@ -70,7 +70,11 @@ export function WorkThresholdContent({ animated = false }: WorkThresholdContentP
 
       {/* Right: Interactive Liquid Glass Project Index Panel */}
       <div {...attr('index-wrap')} className="lg:col-span-5">
-        <LiquidGlassSurface className="liquid-glass--light rounded-3xl p-4 sm:p-6">
+        <LiquidGlassSurface
+          maxMapEdge={720}
+          config={{ blurRadius: 1.5, edgeIntensity: 0.018, rimIntensity: 0.03 }}
+          className="liquid-glass--light rounded-3xl p-4 sm:p-6"
+        >
           <div className="flex items-center justify-between px-3 pb-3 text-[11px] font-semibold uppercase tracking-[0.15em] text-[#493326]/65">
             <span>Index</span>
             <span>03 Projects</span>

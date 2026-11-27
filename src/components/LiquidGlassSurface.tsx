@@ -97,8 +97,9 @@ function buildDisplacementMap(
   pageW: number,
   pageH: number,
   cfg: LiquidGlassConfig,
+  maxMapEdge: number = MAX_MAP_EDGE,
 ): { mapUrl: string; scale: number } {
-  const ss = Math.max(0.25, Math.min(SUPERSAMPLE, MAX_MAP_EDGE / Math.max(w, h)));
+  const ss = Math.max(0.25, Math.min(SUPERSAMPLE, maxMapEdge / Math.max(w, h)));
   const bw = Math.max(1, Math.round(w * ss));
   const bh = Math.max(1, Math.round(h * ss));
   const r = radius * ss;
@@ -175,6 +176,7 @@ function acquireFilter(
   pageW: number,
   pageH: number,
   cfg: LiquidGlassConfig,
+  maxMapEdge: number = MAX_MAP_EDGE,
 ): FilterEntry {
   const cached = filterCache.get(key);
   if (cached && cached.node.isConnected) {
@@ -185,7 +187,7 @@ function acquireFilter(
     filterCache.delete(key);
   }
 
-  const { mapUrl, scale } = buildDisplacementMap(w, h, radius, pageW, pageH, cfg);
+  const { mapUrl, scale } = buildDisplacementMap(w, h, radius, pageW, pageH, cfg, maxMapEdge);
   const id = `liquid-glass-${nextFilterId++}`;
   const svgNs = 'http://www.w3.org/2000/svg';
   const filter = document.createElementNS(svgNs, 'filter');
@@ -238,10 +240,10 @@ function releaseFilter(key: string): void {
 }
 
 export interface UseLiquidGlassOptions {
-  /** Enable Chromium SVG displacement refraction (true for panels/buttons, false for small chips). */
+  /** Enable Chromium SVG displacement refraction (true for panels/buttons/cards, false for small chips). */
   refract?: boolean;
-  /** Enable localized cursor-responsive specular lighting & edge reflection. */
-  cursorLight?: boolean;
+  /** Cap displacement canvas raster edge (e.g. 720 for large cards to bake quickly). */
+  maxMapEdge?: number;
   /** Override refraction shader config. */
   config?: Partial<LiquidGlassConfig>;
 }
@@ -253,17 +255,17 @@ export function useLiquidGlass<T extends HTMLElement>(
   const isOptionsObj =
     configOrOptions !== undefined &&
     ('refract' in configOrOptions ||
-      'cursorLight' in configOrOptions ||
+      'maxMapEdge' in configOrOptions ||
       'config' in configOrOptions);
   const refract = isOptionsObj ? (configOrOptions.refract ?? true) : true;
-  const cursorLight = isOptionsObj ? (configOrOptions.cursorLight ?? true) : true;
+  const maxMapEdge = isOptionsObj ? (configOrOptions.maxMapEdge ?? MAX_MAP_EDGE) : MAX_MAP_EDGE;
   const config = isOptionsObj
     ? configOrOptions.config
     : (configOrOptions as Partial<LiquidGlassConfig> | undefined);
 
   const serializedConfig = JSON.stringify(config ?? {});
 
-  // 1. Chromium SVG displacement-map refraction
+  // Chromium SVG displacement-map refraction (no cursor tracking)
   useEffect(() => {
     const el = ref.current;
     if (!el || !refract || !isChromiumEngine()) return;
@@ -290,14 +292,14 @@ export function useLiquidGlass<T extends HTMLElement>(
       const pageW = window.innerWidth;
       const pageH = window.innerHeight;
       const cfg: LiquidGlassConfig = { ...GLASS_PRESET, ...parsedOverride };
-      const key = [w, h, radius, pageW, pageH, JSON.stringify(cfg)].join('|');
+      const key = [w, h, radius, pageW, pageH, maxMapEdge, JSON.stringify(cfg)].join('|');
 
       if (key === currentKey) return;
       if (currentKey) {
         releaseFilter(currentKey);
         currentKey = null;
       }
-      const entry = acquireFilter(key, w, h, radius, pageW, pageH, cfg);
+      const entry = acquireFilter(key, w, h, radius, pageW, pageH, cfg, maxMapEdge);
       currentKey = key;
       el.style.backdropFilter = `url(#${entry.id})`;
     };
@@ -328,116 +330,28 @@ export function useLiquidGlass<T extends HTMLElement>(
       }
       el.style.backdropFilter = '';
     };
-  }, [ref, refract, serializedConfig]);
-
-  // 2. Smooth rAF localized cursor specular highlight & edge reflection (zero React re-renders)
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !cursorLight || typeof window === 'undefined') return;
-
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
-    if (reducedMotion || coarsePointer) return;
-
-    let curX = el.offsetWidth / 2;
-    let curY = el.offsetHeight / 2;
-    let curOpacity = 0;
-    let targetX = curX;
-    let targetY = curY;
-    let targetOpacity = 0;
-    let rafId = 0;
-
-    const writeVars = () => {
-      el.style.setProperty('--glass-spot-x', `${curX.toFixed(1)}px`);
-      el.style.setProperty('--glass-spot-y', `${curY.toFixed(1)}px`);
-      el.style.setProperty('--glass-spot-o', curOpacity.toFixed(3));
-    };
-
-    const tick = () => {
-      curX += (targetX - curX) * 0.22;
-      curY += (targetY - curY) * 0.22;
-      curOpacity += (targetOpacity - curOpacity) * 0.16;
-
-      const settled =
-        Math.abs(targetX - curX) < 0.15 &&
-        Math.abs(targetY - curY) < 0.15 &&
-        Math.abs(targetOpacity - curOpacity) < 0.008;
-
-      if (settled) {
-        curX = targetX;
-        curY = targetY;
-        curOpacity = targetOpacity;
-        writeVars();
-        rafId = 0;
-        return;
-      }
-
-      writeVars();
-      rafId = requestAnimationFrame(tick);
-    };
-
-    const ensureLoop = () => {
-      if (!rafId) {
-        rafId = requestAnimationFrame(tick);
-      }
-    };
-
-    const updateTargetFromEvent = (e: PointerEvent) => {
-      if (e.pointerType === 'touch') return;
-      const rect = el.getBoundingClientRect();
-      targetX = e.clientX - rect.left;
-      targetY = e.clientY - rect.top;
-      targetOpacity = 1;
-      ensureLoop();
-    };
-
-    const onPointerEnter = (e: PointerEvent) => {
-      if (e.pointerType === 'touch') return;
-      const rect = el.getBoundingClientRect();
-      curX = e.clientX - rect.left;
-      curY = e.clientY - rect.top;
-      targetX = curX;
-      targetY = curY;
-      targetOpacity = 1;
-      ensureLoop();
-    };
-
-    const onPointerLeave = () => {
-      targetOpacity = 0;
-      ensureLoop();
-    };
-
-    el.addEventListener('pointerenter', onPointerEnter, { passive: true });
-    el.addEventListener('pointermove', updateTargetFromEvent, { passive: true });
-    el.addEventListener('pointerleave', onPointerLeave, { passive: true });
-
-    return () => {
-      el.removeEventListener('pointerenter', onPointerEnter);
-      el.removeEventListener('pointermove', updateTargetFromEvent);
-      el.removeEventListener('pointerleave', onPointerLeave);
-      cancelAnimationFrame(rafId);
-      el.style.removeProperty('--glass-spot-x');
-      el.style.removeProperty('--glass-spot-y');
-      el.style.removeProperty('--glass-spot-o');
-    };
-  }, [ref, cursorLight]);
+  }, [ref, refract, maxMapEdge, serializedConfig]);
 }
 
 interface LiquidGlassSurfaceProps extends React.HTMLAttributes<HTMLDivElement> {
   hoverable?: boolean;
+  refract?: boolean;
+  maxMapEdge?: number;
   config?: Partial<LiquidGlassConfig>;
   children: React.ReactNode;
 }
 
 export function LiquidGlassSurface({
   hoverable = false,
+  refract = true,
+  maxMapEdge,
   config,
   className = '',
   children,
   ...rest
 }: LiquidGlassSurfaceProps) {
   const surfaceRef = useRef<HTMLDivElement>(null);
-  useLiquidGlass(surfaceRef, config);
+  useLiquidGlass(surfaceRef, { refract, maxMapEdge, config });
 
   return (
     <div

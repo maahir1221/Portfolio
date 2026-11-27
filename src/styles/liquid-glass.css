@@ -97,18 +97,9 @@ html[data-theme='dark'],
    ───────────────────────────────────────────────────────── */
 .liquid-glass {
   position: relative;
-  --glass-spot-x: 50%;
-  --glass-spot-y: 0%;
-  --glass-spot-o: 0;
   border: 1px solid var(--glass-border);
   border-radius: var(--glass-radius);
   background:
-    radial-gradient(
-      64px circle at var(--glass-spot-x) var(--glass-spot-y),
-      rgba(245, 235, 221, calc(0.13 * var(--glass-spot-o))),
-      rgba(227, 140, 112, calc(0.05 * var(--glass-spot-o))) 48%,
-      transparent 100%
-    ),
     var(--glass-diffusion),
     linear-gradient(180deg, var(--glass-tint-top), var(--glass-tint-bottom));
   box-shadow:
@@ -116,8 +107,8 @@ html[data-theme='dark'],
     inset 0 1px 0 var(--glass-rim-top),
     inset 0 0 0 1px var(--glass-rim-hairline),
     inset 0 -1px 0 var(--glass-rim-bottom);
-  backdrop-filter: blur(11px) saturate(132%);
-  -webkit-backdrop-filter: blur(11px) saturate(132%);
+  backdrop-filter: blur(10px) saturate(135%);
+  -webkit-backdrop-filter: blur(10px) saturate(135%);
 }
 
 .liquid-glass::after,
@@ -128,11 +119,12 @@ html[data-theme='dark'],
   padding: 1px;
   border-radius: inherit;
   pointer-events: none;
-  background: radial-gradient(
-    68px circle at var(--glass-spot-x) var(--glass-spot-y),
-    rgba(245, 235, 221, calc(0.46 * var(--glass-spot-o))),
-    rgba(217, 195, 165, calc(0.18 * var(--glass-spot-o))) 50%,
-    transparent 100%
+  background: linear-gradient(
+    145deg,
+    rgba(245, 235, 221, 0.34) 0%,
+    rgba(217, 195, 165, 0.12) 28%,
+    rgba(245, 235, 221, 0.03) 65%,
+    rgba(245, 235, 221, 0.16) 100%
   );
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
@@ -153,12 +145,6 @@ html[data-theme='dark'],
 .liquid-glass--hover:hover {
   border-color: var(--glass-border-hover);
   background:
-    radial-gradient(
-      64px circle at var(--glass-spot-x) var(--glass-spot-y),
-      rgba(245, 235, 221, calc(0.14 * var(--glass-spot-o))),
-      rgba(227, 140, 112, calc(0.06 * var(--glass-spot-o))) 48%,
-      transparent 100%
-    ),
     var(--glass-diffusion),
     linear-gradient(
       180deg,
@@ -169,25 +155,16 @@ html[data-theme='dark'],
 }
 
 /* ─────────────────────────────────────────────────────────
-   Chip tier — CSS-only frosted glass for badges & pills
+   Chip tier — CSS-only glass for badges & pills
    ───────────────────────────────────────────────────────── */
 .liquid-glass-chip {
   position: relative;
-  --glass-spot-x: 50%;
-  --glass-spot-y: 0%;
-  --glass-spot-o: 0;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   border: 1px solid var(--glass-border);
   border-radius: var(--glass-radius-full);
   background:
-    radial-gradient(
-      58px circle at var(--glass-spot-x) var(--glass-spot-y),
-      rgba(245, 235, 221, calc(0.12 * var(--glass-spot-o))),
-      rgba(227, 140, 112, calc(0.05 * var(--glass-spot-o))) 48%,
-      transparent 100%
-    ),
     var(--glass-diffusion),
     linear-gradient(180deg, var(--glass-tint-top), var(--glass-tint-bottom));
   box-shadow:
@@ -195,8 +172,8 @@ html[data-theme='dark'],
     inset 0 1px 0 var(--glass-rim-top),
     inset 0 0 0 1px var(--glass-rim-hairline),
     inset 0 -1px 0 var(--glass-rim-bottom);
-  backdrop-filter: blur(11px) saturate(130%);
-  -webkit-backdrop-filter: blur(11px) saturate(130%);
+  backdrop-filter: blur(10px) saturate(130%);
+  -webkit-backdrop-filter: blur(10px) saturate(130%);
   transition:
     border-color var(--glass-duration) var(--glass-ease),
     box-shadow var(--glass-duration) var(--glass-ease),
@@ -225,34 +202,37 @@ html[data-theme='dark'],
   -webkit-backdrop-filter: blur(22px) saturate(140%);
 }
 
-/* Bright Warm Ivory / Champagne Liquid Glass variant (used across Selected Work & light-mode Navbar) */
+/* Bright Warm Ivory / Champagne Liquid Glass variant (used by light-mode Navbar & summary panels) */
 .liquid-glass--light {
-  --glass-tint-top: rgba(255, 255, 255, 0.38);
-  --glass-tint-bottom: rgba(245, 235, 221, 0.18);
-  --glass-tint-top-hover: rgba(255, 255, 255, 0.52);
-  --glass-tint-bottom-hover: rgba(247, 241, 231, 0.28);
-  --glass-rim-top: rgba(255, 255, 255, 0.88);
-  --glass-rim-hairline: rgba(255, 255, 255, 0.42);
-  --glass-rim-bottom: rgba(199, 167, 125, 0.22);
+  --glass-tint-top: rgba(255, 255, 255, 0.32);
+  --glass-tint-bottom: rgba(245, 235, 221, 0.14);
+  --glass-tint-top-hover: rgba(255, 255, 255, 0.46);
+  --glass-tint-bottom-hover: rgba(247, 241, 231, 0.24);
+  --glass-rim-top: rgba(255, 255, 255, 0.92);
+  --glass-rim-hairline: rgba(255, 255, 255, 0.48);
+  --glass-rim-bottom: rgba(199, 167, 125, 0.24);
   --glass-diffusion: radial-gradient(
     120% 70% at 50% 0%,
-    rgba(255, 255, 255, 0.26),
+    rgba(255, 255, 255, 0.24),
     transparent 62%
   );
-  --glass-border: rgba(48, 33, 25, 0.13);
-  --glass-border-hover: rgba(48, 33, 25, 0.24);
-  --glass-shadow: 0 12px 30px rgba(48, 33, 25, 0.08),
+  --glass-border: rgba(48, 33, 25, 0.12);
+  --glass-border-hover: rgba(48, 33, 25, 0.22);
+  --glass-shadow:
+    0 12px 30px rgba(24, 37, 45, 0.08),
     0 2px 6px rgba(48, 33, 25, 0.04);
-  --glass-shadow-hover: 0 18px 38px rgba(48, 33, 25, 0.13),
+  --glass-shadow-hover:
+    0 18px 38px rgba(24, 37, 45, 0.13),
     0 4px 12px rgba(196, 109, 78, 0.1);
 }
 
 .liquid-glass--light::after {
-  background: radial-gradient(
-    72px circle at var(--glass-spot-x) var(--glass-spot-y),
-    rgba(255, 255, 255, calc(0.92 * var(--glass-spot-o))),
-    rgba(232, 214, 185, calc(0.45 * var(--glass-spot-o))) 50%,
-    transparent 100%
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(255, 255, 255, 0.28) 32%,
+    rgba(232, 214, 185, 0.14) 70%,
+    rgba(255, 255, 255, 0.45) 100%
   );
 }
 
@@ -260,50 +240,79 @@ html[data-theme='dark'],
   transform: translateY(-2px);
 }
 
-/* Lightweight chip tier for tech stack capsules (avoids 12+ SVG displacement bakes while keeping real blur, specular rim & cursor reflection) */
-.liquid-glass-chip--light {
+/* ─────────────────────────────────────────────────────────
+   True Optical Liquid Glass Card Tier (Stacking Showcase Cards)
+   Glossy, high-clarity optical glass — low haze, sharp specular
+   bezel highlights, curved corner reflection, and Chromium SVG
+   edge refraction with graceful crisp CSS fallback.
+   ───────────────────────────────────────────────────────── */
+.liquid-glass-card {
   position: relative;
-  --glass-spot-x: 50%;
-  --glass-spot-y: 0%;
-  --glass-spot-o: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  border: 1px solid rgba(48, 33, 25, 0.13);
-  border-radius: var(--glass-radius-full);
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.76);
   background:
-    radial-gradient(
-      60px circle at var(--glass-spot-x) var(--glass-spot-y),
-      rgba(255, 255, 255, calc(0.42 * var(--glass-spot-o))),
-      rgba(232, 214, 185, calc(0.18 * var(--glass-spot-o))) 50%,
-      transparent 100%
-    ),
-    radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, 0.26), transparent 62%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(245, 235, 221, 0.18));
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.8) 0%,
+      rgba(247, 241, 231, 0.62) 56px,
+      rgba(255, 255, 255, 0.24) 118px,
+      rgba(255, 255, 255, 0.14) 74%,
+      rgba(255, 255, 255, 0.44) 100%
+    );
   box-shadow:
-    0 8px 20px rgba(48, 33, 25, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.88),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.38),
-    inset 0 -1px 0 rgba(199, 167, 125, 0.2);
-  backdrop-filter: blur(8px) saturate(125%);
-  -webkit-backdrop-filter: blur(8px) saturate(125%);
+    0 28px 64px -18px rgba(24, 37, 45, 0.26),
+    0 10px 24px -8px rgba(48, 33, 25, 0.12),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.48),
+    inset 0 -1.5px 0 rgba(24, 37, 45, 0.14);
+  backdrop-filter: blur(8px) saturate(142%);
+  -webkit-backdrop-filter: blur(8px) saturate(142%);
   transition:
-    transform var(--glass-duration) var(--glass-ease),
-    border-color var(--glass-duration) var(--glass-ease);
+    box-shadow 360ms var(--glass-ease),
+    border-color 360ms var(--glass-ease),
+    transform 360ms var(--glass-ease);
 }
 
-.liquid-glass-chip--light::after {
+/* Glossy curved optical reflection sweep across upper glass face */
+.liquid-glass-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 25;
+  background:
+    radial-gradient(
+      110% 52% at 18% 0%,
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(255, 255, 255, 0.1) 46%,
+      transparent 72%
+    ),
+    linear-gradient(
+      118deg,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(255, 255, 255, 0.03) 26%,
+      transparent 48%,
+      rgba(255, 255, 255, 0.08) 88%,
+      transparent 100%
+    );
+}
+
+/* Crisp 1px optical specular perimeter rim */
+.liquid-glass-card::after {
   content: '';
   position: absolute;
   inset: -1px;
   padding: 1px;
   border-radius: inherit;
   pointer-events: none;
-  background: radial-gradient(
-    64px circle at var(--glass-spot-x) var(--glass-spot-y),
-    rgba(255, 255, 255, calc(0.9 * var(--glass-spot-o))),
-    rgba(232, 214, 185, calc(0.42 * var(--glass-spot-o))) 50%,
-    transparent 100%
+  z-index: 26;
+  background: linear-gradient(
+    142deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 255, 255, 0.42) 26%,
+    rgba(158, 173, 177, 0.24) 60%,
+    rgba(255, 255, 255, 0.68) 100%
   );
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
@@ -315,135 +324,70 @@ html[data-theme='dark'],
   mask-composite: exclude;
 }
 
+.liquid-glass-card:hover {
+  border-color: rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 34px 76px -16px rgba(24, 37, 45, 0.3),
+    0 12px 30px -8px rgba(196, 109, 78, 0.14),
+    inset 0 1.5px 0 rgba(255, 255, 255, 1),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.48),
+    inset 0 -1.5px 0 rgba(24, 37, 45, 0.16);
+}
+
+/* Lightweight chip tier on Warm Ivory surface (zero cursor tracking) */
+.liquid-glass-chip--light {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid rgba(48, 33, 25, 0.13);
+  border-radius: var(--glass-radius-full);
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, 0.3), transparent 62%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(245, 235, 221, 0.18));
+  box-shadow:
+    0 8px 20px rgba(24, 37, 45, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.38),
+    inset 0 -1px 0 rgba(199, 167, 125, 0.2);
+  backdrop-filter: blur(6px) saturate(130%);
+  -webkit-backdrop-filter: blur(6px) saturate(130%);
+  transition:
+    transform var(--glass-duration) var(--glass-ease),
+    border-color var(--glass-duration) var(--glass-ease);
+}
+
 .liquid-glass-chip--light:hover {
   border-color: rgba(48, 33, 25, 0.24);
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 
-/* Slow organic light drift (pure translate3d, zero scale/blur thrashing) */
-@keyframes work-mesh-drift-a {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(2.4%, -2.8%, 0);
-  }
-}
-
-@keyframes work-mesh-drift-b {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(-2.6%, 2.2%, 0);
-  }
-}
-
-.work-mesh-drift-a {
-  animation: work-mesh-drift-a 30s ease-in-out infinite;
-}
-
-.work-mesh-drift-b {
-  animation: work-mesh-drift-b 36s ease-in-out infinite;
-}
-
-/* Pure GPU-friendly paper micro-sheen (zero runtime SVG feTurbulence filter cost) */
+/* Subtle static paper micro-sheen (zero runtime filter cost) */
 .work-grain-overlay {
-  background-image: radial-gradient(rgba(48, 33, 25, 0.03) 0.6px, transparent 0.6px);
+  background-image: radial-gradient(rgba(24, 37, 45, 0.035) 0.6px, transparent 0.6px);
   background-size: 18px 18px;
-  opacity: 0.35;
-}
-
-/* Subtle performant visual motion for SURAKSHIT radar & CampusBus route */
-@keyframes surakshit-radar-sweep {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes surakshit-beacon-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.72;
-  }
-  50% {
-    transform: scale(1.85);
-    opacity: 0;
-  }
-}
-
-@keyframes campusbus-route-dash {
-  to {
-    stroke-dashoffset: -48;
-  }
-}
-
-.surakshit-sweep {
-  transform-origin: 540px 250px;
-  animation: surakshit-radar-sweep 16s linear infinite;
-}
-
-.surakshit-pulse {
-  transform-origin: 540px 250px;
-  animation: surakshit-beacon-pulse 3.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-}
-
-.campusbus-route-flow {
-  animation: campusbus-route-dash 3.4s linear infinite;
+  opacity: 0.34;
 }
 
 /* ─────────────────────────────────────────────────────────
    Hero Display Typography (MAAHIR BHAVSAR)
    Solid warm beige/champagne fill (#D9C3A5) with subtle depth
-   and a restrained cream light sheen on pointer hover.
+   (zero cursor tracking).
    ───────────────────────────────────────────────────────── */
 .solid-name-letter {
-  --text-spot-x: 50%;
-  --text-spot-y: 50%;
-  --text-spot-o: 0;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  background-image:
-    radial-gradient(
-      84px circle at var(--text-spot-x) var(--text-spot-y),
-      rgba(245, 235, 221, calc(0.62 * var(--text-spot-o))),
-      rgba(245, 235, 221, calc(0.2 * var(--text-spot-o))) 50%,
-      transparent 100%
-    ),
-    linear-gradient(#d9c3a5, #d9c3a5);
-  -webkit-background-clip: text;
-  background-clip: text;
+  color: #d9c3a5;
   filter: drop-shadow(0 10px 24px rgba(14, 8, 5, 0.36));
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .solid-name-letter {
-    --text-spot-o: 0 !important;
-  }
-  .surakshit-sweep,
-  .surakshit-pulse,
-  .campusbus-route-flow,
-  .work-mesh-drift-a,
-  .work-mesh-drift-b {
-    animation: none !important;
-  }
-  .liquid-glass,
-  .liquid-glass-chip,
-  .liquid-glass-chip--light {
-    --glass-spot-o: 0 !important;
-  }
   .liquid-glass--hover,
+  .liquid-glass-card,
   .liquid-glass-chip,
   .liquid-glass-chip--light {
     transition-duration: 0.01ms;
   }
   .liquid-glass--hover:hover,
+  .liquid-glass-card:hover,
   .liquid-glass-chip--light:hover {
     transform: none;
   }
