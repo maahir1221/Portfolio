@@ -169,7 +169,7 @@ export function Navbar() {
           <LiquidGlassSurface
             interactive
             haloSize={128}
-            className={`flex items-center gap-7 rounded-full px-6 py-2.5 transition-colors duration-300 ${
+            className={`flex items-center gap-9 rounded-full px-7 py-2.5 transition-colors duration-300 ${
               navTone === 'light' ? 'liquid-glass--light' : ''
             }`}
           >

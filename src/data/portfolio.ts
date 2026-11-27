@@ -47,8 +47,6 @@ export const PORTFOLIO_CONFIG = {
   navigation: [
     { label: 'Work', href: '#work', id: 'work' },
     { label: 'About', href: '#about', id: 'about' },
-    { label: 'Process', href: '#process', id: 'process' },
-    { label: 'Experience', href: '#experience', id: 'experience' },
     { label: 'Toolkit', href: '#toolkit', id: 'toolkit' },
     { label: 'Contact', href: '#contact', id: 'contact' },
   ] satisfies NavItem[],
