@@ -48,7 +48,7 @@ export function ProjectVisualStage({ project, className = '' }: ProjectVisualSta
             className="relative h-full w-full"
             style={{
               background:
-                'linear-gradient(135deg, rgba(24, 37, 45, 0.96) 0%, rgba(41, 58, 67, 0.94) 54%, rgba(24, 37, 45, 0.98) 100%)',
+                'linear-gradient(135deg, #18252D 0%, #24353F 54%, #131E25 100%)',
             }}
           >
             <div
@@ -131,7 +131,7 @@ export function ProjectVisualStage({ project, className = '' }: ProjectVisualSta
             className="relative h-full w-full"
             style={{
               background:
-                'linear-gradient(140deg, rgba(41, 58, 67, 0.96) 0%, rgba(24, 37, 45, 0.98) 100%)',
+                'linear-gradient(140deg, #293A43 0%, #18252D 100%)',
             }}
           >
             <div
@@ -157,6 +157,13 @@ export function ProjectVisualStage({ project, className = '' }: ProjectVisualSta
                 <line x1="762" y1="42" x2="762" y2="498" />
               </g>
 
+              {/* Restrained editorial header framing lines */}
+              <g stroke="rgba(247, 241, 231, 0.22)" strokeWidth="1">
+                <line x1="96" y1="112" x2="220" y2="112" />
+                <line x1="242" y1="112" x2="310" y2="112" strokeOpacity="0.5" />
+                <line x1="326" y1="112" x2="378" y2="112" strokeOpacity="0.35" />
+              </g>
+
               {/* Corner calibration brackets */}
               <g stroke="#9EADB1" strokeOpacity="0.78" strokeWidth="1.75">
                 <path d="M 64 82 V 42 H 104" />
@@ -178,14 +185,14 @@ export function ProjectVisualStage({ project, className = '' }: ProjectVisualSta
 
               <text
                 x="910"
-                y="108"
+                y="116"
                 textAnchor="end"
                 fill="rgba(247, 241, 231, 0.56)"
                 fontSize="11"
                 letterSpacing="2.2"
                 fontFamily="var(--font-sans)"
               >
-                WEB ARCHITECTURE · VISUAL PREVIEW SLOT
+                CYBERSECURITY WEB EXPERIENCE
               </text>
             </svg>
           </div>
@@ -196,7 +203,7 @@ export function ProjectVisualStage({ project, className = '' }: ProjectVisualSta
             className="relative h-full w-full"
             style={{
               background:
-                'linear-gradient(135deg, rgba(247, 241, 231, 0.95) 0%, rgba(232, 214, 185, 0.9) 100%)',
+                'linear-gradient(135deg, #F7F1E7 0%, #EADAC1 100%)',
             }}
           >
             <div
@@ -288,15 +295,17 @@ export function StackingProjectCard({ project, cardRef }: StackingProjectCardPro
 
   useLiquidGlass(glassLinkRef, {
     refract: true,
+    interactive: true,
+    haloSize: 195,
     maxMapEdge: 720,
     config: {
-      blurRadius: 1.4,
-      edgeIntensity: 0.018,
-      rimIntensity: 0.032,
+      blurRadius: 0.7,
+      edgeIntensity: 0.02,
+      rimIntensity: 0.036,
       edgeDistance: 0.24,
       rimDistance: 0.9,
-      cornerBoost: 0.06,
-      rippleEffect: 0.14,
+      cornerBoost: 0.068,
+      rippleEffect: 0.12,
       warp: false,
     },
   });
@@ -311,29 +320,29 @@ export function StackingProjectCard({ project, cardRef }: StackingProjectCardPro
       }}
       href={project.href}
       aria-label={`${project.number} ${project.title} — ${project.subtitle} (${project.category}). Open project details.`}
-      className="liquid-glass-card group relative flex h-[var(--card-h)] w-full origin-top flex-col overflow-hidden p-2.5 sm:p-3.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C46D4E]"
+      className="liquid-glass-card liquid-glass-halo group relative flex h-[var(--card-h)] w-full origin-top flex-col gap-2.5 overflow-hidden p-3.5 sm:gap-3 sm:p-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C46D4E]"
     >
-      {/* Top Optical Glass Header Lip — stays visibly layered when stacked */}
-      <div className="relative z-10 flex h-11 shrink-0 items-center justify-between gap-4 px-3 sm:h-12 sm:px-4">
-        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-          <span className="font-display text-sm font-extrabold tracking-[0.04em] text-[#C46D4E]">
+      {/* Top Optical Glass Header Lip — crisp readable badges inside crystal-clear glass bezel */}
+      <div className="relative z-20 flex h-10 shrink-0 items-center justify-between gap-3 px-1">
+        <div className="inline-flex min-w-0 items-center gap-2.5 rounded-full border border-[#FFFFFF]/80 bg-[#F7F1E7]/78 px-3.5 py-1.5 shadow-[0_2px_10px_rgba(24,37,45,0.08)] sm:gap-3">
+          <span className="font-display text-xs font-extrabold tracking-[0.04em] text-[#C46D4E] sm:text-sm">
             {project.number}
           </span>
-          <span className="font-display truncate text-sm font-extrabold uppercase tracking-[0.04em] text-[#18252D] sm:text-base">
+          <span className="font-display truncate text-xs font-extrabold uppercase tracking-[0.04em] text-[#18252D] sm:text-sm">
             {project.title}
           </span>
-          <span className="hidden truncate text-xs font-medium text-[#293A43]/80 md:inline">
+          <span className="hidden truncate text-xs font-medium text-[#293A43]/85 md:inline">
             · {project.category}
           </span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2.5">
+        <div className="flex shrink-0 items-center gap-2">
           {project.status && (
-            <span className="hidden rounded-full border border-[#18252D]/14 bg-[#FFFFFF]/42 px-3 py-1 text-[11px] font-semibold tracking-[0.02em] text-[#18252D] sm:inline-flex">
+            <span className="hidden rounded-full border border-[#FFFFFF]/80 bg-[#F7F1E7]/78 px-3 py-1.5 text-[11px] font-semibold tracking-[0.02em] text-[#18252D] shadow-[0_2px_10px_rgba(24,37,45,0.08)] sm:inline-flex">
               {project.status}
             </span>
           )}
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#18252D]/16 bg-[#FFFFFF]/55 text-[#18252D] transition-all duration-300 group-hover:border-[#18252D]/35 group-hover:bg-[#18252D] group-hover:text-[#F7F1E7]">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#FFFFFF]/80 bg-[#F7F1E7]/82 text-[#18252D] shadow-[0_2px_10px_rgba(24,37,45,0.08)] transition-all duration-300 group-hover:border-[#18252D] group-hover:bg-[#18252D] group-hover:text-[#F7F1E7]">
             <ArrowUpRight
               size={14}
               strokeWidth={2}
@@ -344,8 +353,12 @@ export function StackingProjectCard({ project, cardRef }: StackingProjectCardPro
         </div>
       </div>
 
-      {/* Dominant Image / Visual Area framed cleanly inside the glossy glass shell */}
-      <div className="relative flex-1 overflow-hidden rounded-[20px]">
+      {/* Solid Embedded Project Display seated cleanly with deliberate padding inside the clear glass enclosure */}
+      <div
+        className={`liquid-glass-screen flex-1 overflow-hidden rounded-[18px] sm:rounded-[20px] ${
+          isDarkStage ? 'bg-[#18252D]' : 'bg-[#F7F1E7]'
+        }`}
+      >
         <ProjectVisualStage project={project} className="absolute inset-0" />
 
         {/* Subtle directional contrast scrim so typography reads crisply */}

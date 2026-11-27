@@ -32,15 +32,15 @@ function CircularGlassButton({
   const anchorRef = useRef<HTMLAnchorElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  useLiquidGlass(anchorRef);
-  useLiquidGlass(buttonRef);
+  useLiquidGlass(anchorRef, { interactive: true, haloSize: 96 });
+  useLiquidGlass(buttonRef, { interactive: true, haloSize: 96 });
 
   const toneClasses =
     tone === 'light'
       ? 'liquid-glass--light text-[#302119]/80 hover:text-[#302119]'
       : 'text-[#D9C3A5] hover:text-[#F5EBDD]';
 
-  const sharedClasses = `liquid-glass liquid-glass--hover inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C46D4E] cursor-pointer ${toneClasses}`;
+  const sharedClasses = `liquid-glass liquid-glass--hover liquid-glass-halo inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C46D4E] cursor-pointer ${toneClasses}`;
 
   if (item.href) {
     const isExternal = item.href.startsWith('http');
@@ -82,7 +82,7 @@ export function Navbar() {
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
 
-  useLiquidGlass(mobileToggleRef);
+  useLiquidGlass(mobileToggleRef, { interactive: true, haloSize: 96 });
 
   useEffect(() => {
     if (!isHomePage) {
@@ -164,6 +164,8 @@ export function Navbar() {
         {/* Center: Floating Liquid Glass Navigation Pill */}
         <nav aria-label="Primary navigation" className="hidden justify-center lg:flex">
           <LiquidGlassSurface
+            interactive
+            haloSize={128}
             className={`flex items-center gap-7 rounded-full px-6 py-2.5 transition-colors duration-300 ${
               navTone === 'light' ? 'liquid-glass--light' : ''
             }`}
@@ -206,7 +208,7 @@ export function Navbar() {
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className={`liquid-glass liquid-glass--hover inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full lg:hidden cursor-pointer ${
+            className={`liquid-glass liquid-glass--hover liquid-glass-halo inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full lg:hidden cursor-pointer ${
               navTone === 'light' ? 'liquid-glass--light text-[#302119]' : 'text-[#F5EBDD]'
             }`}
           >

@@ -138,14 +138,14 @@ export function SelectedWorkSection() {
           tlStack1
             .fromTo(
               card0,
-              { scale: 1, opacity: 1 },
-              { scale: 0.935, opacity: 0.88, ease: 'none' },
+              { scale: 1 },
+              { scale: 0.935, ease: 'none' },
               0,
             )
             .fromTo(
               card1,
-              { y: 34, opacity: 0.82 },
-              { y: 0, opacity: 1, ease: 'power2.out', duration: 0.45 },
+              { y: 30 },
+              { y: 0, ease: 'power2.out', duration: 0.45 },
               0,
             );
         }
@@ -168,14 +168,14 @@ export function SelectedWorkSection() {
           tlStack2
             .fromTo(
               card1,
-              { scale: 1, opacity: 1 },
-              { scale: 0.968, opacity: 0.92, ease: 'none' },
+              { scale: 1 },
+              { scale: 0.968, ease: 'none' },
               0,
             )
             .fromTo(
               card2,
-              { y: 34, opacity: 0.82 },
-              { y: 0, opacity: 1, ease: 'power2.out', duration: 0.45 },
+              { y: 30 },
+              { y: 0, ease: 'power2.out', duration: 0.45 },
               0,
             );
         }
@@ -213,7 +213,7 @@ export function SelectedWorkSection() {
         {/* Scroll-Driven Sticky Stacking Cards Arena */}
         <div
           id="work-showcase"
-          className="relative mx-auto w-full max-w-[1360px] scroll-mt-24 px-5 sm:px-8 lg:px-14 [--card-h:clamp(420px,62svh,590px)] [--stack-base:clamp(78px,10.5svh,104px)] [--stack-step:42px] sm:[--stack-step:50px]"
+          className="relative mx-auto w-full max-w-[1360px] scroll-mt-24 px-5 sm:px-8 lg:px-14 [--card-h:clamp(430px,63svh,600px)] [--stack-base:clamp(78px,10.5svh,104px)] [--stack-step:48px] sm:[--stack-step:56px]"
         >
           {projects.map((project, index) => {
             const stickyTop =

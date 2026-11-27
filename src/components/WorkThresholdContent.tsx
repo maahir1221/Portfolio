@@ -71,6 +71,8 @@ export function WorkThresholdContent({ animated = false }: WorkThresholdContentP
       {/* Right: Interactive Liquid Glass Project Index Panel */}
       <div {...attr('index-wrap')} className="lg:col-span-5">
         <LiquidGlassSurface
+          interactive
+          haloSize={155}
           maxMapEdge={720}
           config={{ blurRadius: 1.5, edgeIntensity: 0.018, rimIntensity: 0.03 }}
           className="liquid-glass--light rounded-3xl p-4 sm:p-6"

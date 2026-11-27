@@ -242,6 +242,10 @@ function releaseFilter(key: string): void {
 export interface UseLiquidGlassOptions {
   /** Enable Chromium SVG displacement refraction (true for panels/buttons/cards, false for small chips). */
   refract?: boolean;
+  /** Enable soft, localized cursor-proximity optical halo (only for interactive glass elements). */
+  interactive?: boolean;
+  /** Initial halo radius in CSS px (e.g. 110–145 for buttons/navbar, 190–210 for large cards). */
+  haloSize?: number;
   /** Cap displacement canvas raster edge (e.g. 720 for large cards to bake quickly). */
   maxMapEdge?: number;
   /** Override refraction shader config. */
@@ -255,9 +259,13 @@ export function useLiquidGlass<T extends HTMLElement>(
   const isOptionsObj =
     configOrOptions !== undefined &&
     ('refract' in configOrOptions ||
+      'interactive' in configOrOptions ||
+      'haloSize' in configOrOptions ||
       'maxMapEdge' in configOrOptions ||
       'config' in configOrOptions);
   const refract = isOptionsObj ? (configOrOptions.refract ?? true) : true;
+  const interactive = isOptionsObj ? (configOrOptions.interactive ?? false) : false;
+  const haloSize = isOptionsObj ? (configOrOptions.haloSize ?? 136) : 136;
   const maxMapEdge = isOptionsObj ? (configOrOptions.maxMapEdge ?? MAX_MAP_EDGE) : MAX_MAP_EDGE;
   const config = isOptionsObj
     ? configOrOptions.config
@@ -265,7 +273,7 @@ export function useLiquidGlass<T extends HTMLElement>(
 
   const serializedConfig = JSON.stringify(config ?? {});
 
-  // Chromium SVG displacement-map refraction (no cursor tracking)
+  // 1. Chromium SVG displacement-map refraction
   useEffect(() => {
     const el = ref.current;
     if (!el || !refract || !isChromiumEngine()) return;
@@ -331,11 +339,120 @@ export function useLiquidGlass<T extends HTMLElement>(
       el.style.backdropFilter = '';
     };
   }, [ref, refract, maxMapEdge, serializedConfig]);
+
+  // 2. Soft localized cursor-proximity optical halo on interactive glass surfaces
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !interactive || typeof window === 'undefined') return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (reducedMotion || !finePointer) return;
+
+    el.style.setProperty('--lg-halo-r', `${haloSize}px`);
+
+    let curX = el.offsetWidth / 2;
+    let curY = el.offsetHeight / 2;
+    let curO = 0;
+    let targetX = curX;
+    let targetY = curY;
+    let targetO = 0;
+    let rafId = 0;
+
+    const toLocalCoords = (e: PointerEvent) => {
+      const rect = el.getBoundingClientRect();
+      const baseW = el.offsetWidth || rect.width || 1;
+      const baseH = el.offsetHeight || rect.height || 1;
+      const nx = rect.width > 0 ? (e.clientX - rect.left) / rect.width : 0.5;
+      const ny = rect.height > 0 ? (e.clientY - rect.top) / rect.height : 0.5;
+      return {
+        x: Math.max(0, Math.min(baseW, nx * baseW)),
+        y: Math.max(0, Math.min(baseH, ny * baseH)),
+      };
+    };
+
+    const writeVars = () => {
+      el.style.setProperty('--lg-hx', `${curX.toFixed(1)}px`);
+      el.style.setProperty('--lg-hy', `${curY.toFixed(1)}px`);
+      el.style.setProperty('--lg-ho', curO.toFixed(3));
+    };
+
+    const tick = () => {
+      curX += (targetX - curX) * 0.22;
+      curY += (targetY - curY) * 0.22;
+      curO += (targetO - curO) * 0.16;
+
+      const settled =
+        Math.abs(targetX - curX) < 0.2 &&
+        Math.abs(targetY - curY) < 0.2 &&
+        Math.abs(targetO - curO) < 0.008;
+
+      if (settled) {
+        curX = targetX;
+        curY = targetY;
+        curO = targetO;
+        writeVars();
+        rafId = 0;
+        return;
+      }
+
+      writeVars();
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const ensureLoop = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const onPointerEnter = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      const pt = toLocalCoords(e);
+      curX = pt.x;
+      curY = pt.y;
+      targetX = pt.x;
+      targetY = pt.y;
+      targetO = 1;
+      ensureLoop();
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      const pt = toLocalCoords(e);
+      targetX = pt.x;
+      targetY = pt.y;
+      targetO = 1;
+      ensureLoop();
+    };
+
+    const onPointerLeave = () => {
+      targetO = 0;
+      ensureLoop();
+    };
+
+    el.addEventListener('pointerenter', onPointerEnter, { passive: true });
+    el.addEventListener('pointermove', onPointerMove, { passive: true });
+    el.addEventListener('pointerleave', onPointerLeave, { passive: true });
+
+    return () => {
+      el.removeEventListener('pointerenter', onPointerEnter);
+      el.removeEventListener('pointermove', onPointerMove);
+      el.removeEventListener('pointerleave', onPointerLeave);
+      cancelAnimationFrame(rafId);
+      el.style.removeProperty('--lg-hx');
+      el.style.removeProperty('--lg-hy');
+      el.style.removeProperty('--lg-ho');
+      el.style.removeProperty('--lg-halo-r');
+    };
+  }, [ref, interactive, haloSize]);
 }
 
 interface LiquidGlassSurfaceProps extends React.HTMLAttributes<HTMLDivElement> {
   hoverable?: boolean;
   refract?: boolean;
+  interactive?: boolean;
+  haloSize?: number;
   maxMapEdge?: number;
   config?: Partial<LiquidGlassConfig>;
   children: React.ReactNode;
@@ -344,6 +461,8 @@ interface LiquidGlassSurfaceProps extends React.HTMLAttributes<HTMLDivElement> {
 export function LiquidGlassSurface({
   hoverable = false,
   refract = true,
+  interactive = false,
+  haloSize,
   maxMapEdge,
   config,
   className = '',
@@ -351,12 +470,14 @@ export function LiquidGlassSurface({
   ...rest
 }: LiquidGlassSurfaceProps) {
   const surfaceRef = useRef<HTMLDivElement>(null);
-  useLiquidGlass(surfaceRef, { refract, maxMapEdge, config });
+  useLiquidGlass(surfaceRef, { refract, interactive, haloSize, maxMapEdge, config });
 
   return (
     <div
       ref={surfaceRef}
-      className={`liquid-glass ${hoverable ? 'liquid-glass--hover' : ''} ${className}`.trim()}
+      className={`liquid-glass ${hoverable ? 'liquid-glass--hover' : ''} ${
+        interactive ? 'liquid-glass-halo' : ''
+      } ${className}`.trim()}
       {...rest}
     >
       {children}

@@ -35,8 +35,8 @@ export function HeroSection() {
 
   useLiquidGlass(availabilityChipRef, { refract: false });
   useLiquidGlass(locationChipRef, { refract: false });
-  useLiquidGlass(resumeBtnRef);
-  useLiquidGlass(resumeLinkRef);
+  useLiquidGlass(resumeBtnRef, { interactive: true, haloSize: 112 });
+  useLiquidGlass(resumeLinkRef, { interactive: true, haloSize: 112 });
 
   useEffect(() => {
     if (!resumeHintOpen) return;
@@ -283,7 +283,7 @@ export function HeroSection() {
                   href={hero.secondaryCta.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="liquid-glass liquid-glass--hover inline-flex items-center gap-2 rounded-full px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.09em] text-[#F5EBDD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E38C70]"
+                  className="liquid-glass liquid-glass--hover liquid-glass-halo inline-flex items-center gap-2 rounded-full px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.09em] text-[#F5EBDD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E38C70]"
                 >
                   <span>{hero.secondaryCta.label}</span>
                   <Download size={13.5} strokeWidth={2} aria-hidden="true" />
@@ -294,7 +294,7 @@ export function HeroSection() {
                   type="button"
                   onClick={() => setResumeHintOpen((prev) => !prev)}
                   aria-expanded={resumeHintOpen}
-                  className="liquid-glass liquid-glass--hover inline-flex items-center gap-2 rounded-full px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.09em] text-[#F5EBDD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E38C70] cursor-pointer"
+                  className="liquid-glass liquid-glass--hover liquid-glass-halo inline-flex items-center gap-2 rounded-full px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.09em] text-[#F5EBDD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E38C70] cursor-pointer"
                 >
                   <span>{hero.secondaryCta.label}</span>
                   <Download size={13.5} strokeWidth={2} aria-hidden="true" />

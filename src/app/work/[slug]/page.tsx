@@ -2,11 +2,12 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { PORTFOLIO_CONFIG } from '@/data/portfolio';
 import { Navbar } from '@/components/Navbar';
-import { InteractiveWorkBackdrop } from '@/components/InteractiveWorkBackdrop';
+import { AmbientEnvironment } from '@/components/ambient/AmbientEnvironment';
 import { LiquidGlassSurface } from '@/components/LiquidGlassSurface';
+import { NextProjectNav } from '@/components/NextProjectNav';
 import { ProjectVisualStage } from '@/components/StackingProjectCard';
 
 export function generateStaticParams() {
@@ -51,7 +52,7 @@ export default async function ProjectDetailPage({
     <>
       <Navbar />
       <main className="relative min-h-screen w-full bg-[#F7F1E7] pb-24 pt-28 text-[#18252D] sm:pt-32">
-        <InteractiveWorkBackdrop />
+        <AmbientEnvironment variant={project.coverVariant} />
 
         <div className="relative z-10 mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-14">
           {/* Back to Selected Work */}
@@ -105,10 +106,14 @@ export default async function ProjectDetailPage({
           <div className="mt-10">
             <LiquidGlassSurface
               maxMapEdge={720}
-              config={{ blurRadius: 1.4, edgeIntensity: 0.018, rimIntensity: 0.03 }}
-              className="liquid-glass-card overflow-hidden p-3"
+              config={{ blurRadius: 0.7, edgeIntensity: 0.02, rimIntensity: 0.036, rippleEffect: 0.12 }}
+              className="liquid-glass-card overflow-hidden p-3.5 sm:p-5"
             >
-              <div className="aspect-[16/9] w-full overflow-hidden rounded-[20px]">
+              <div
+                className={`liquid-glass-screen aspect-[16/9] w-full overflow-hidden rounded-[18px] sm:rounded-[20px] ${
+                  project.coverVariant !== 'campusbus' ? 'bg-[#18252D]' : 'bg-[#F7F1E7]'
+                }`}
+              >
                 <ProjectVisualStage project={project} />
               </div>
             </LiquidGlassSurface>
@@ -143,6 +148,7 @@ export default async function ProjectDetailPage({
             <aside className="lg:col-span-5">
               <LiquidGlassSurface
                 maxMapEdge={640}
+                config={{ blurRadius: 0.9, edgeIntensity: 0.02, rimIntensity: 0.036, rippleEffect: 0.14 }}
                 className="liquid-glass--light rounded-3xl p-6 sm:p-8"
               >
                 <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#293A43]/75">
@@ -189,29 +195,8 @@ export default async function ProjectDetailPage({
             </aside>
           </div>
 
-          {/* Next Project Navigation */}
-          <div className="mt-16 border-t border-[#18252D]/12 pt-10">
-            <Link
-              href={nextProject.href}
-              className="group flex items-center justify-between gap-6 rounded-2xl p-4 transition-colors duration-200 hover:bg-[#E8D6B9]/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C46D4E]"
-            >
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#C46D4E]">
-                  Next Project · {nextProject.number}
-                </p>
-                <p className="font-display mt-1 text-2xl font-extrabold tracking-[-0.02em] text-[#18252D] sm:text-3xl">
-                  {nextProject.title}
-                </p>
-              </div>
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#18252D]/18 bg-[#FFFFFF]/60 text-[#18252D] transition-all duration-300 group-hover:bg-[#18252D] group-hover:text-[#F7F1E7]">
-                <ArrowUpRight
-                  size={18}
-                  className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </span>
-            </Link>
-          </div>
+          {/* Floating Liquid Glass Next Project Navigation */}
+          <NextProjectNav nextProject={nextProject} />
         </div>
       </main>
     </>
