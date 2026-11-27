@@ -1,9 +1,11 @@
 @import "tailwindcss";
 @import "../styles/liquid-glass.css";
+@import "../styles/about-editorial.css";
 
 @theme inline {
   --font-sans: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
   --font-display: var(--font-jakarta), var(--font-dm-sans), system-ui, sans-serif;
+  --font-editorial: var(--font-cormorant), Georgia, 'Times New Roman', serif;
 }
 
 html {

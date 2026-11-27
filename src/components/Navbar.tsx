@@ -97,10 +97,13 @@ export function Navbar() {
         return;
       }
       const rect = workEl.getBoundingClientRect();
+      const aboutEl = document.getElementById('about');
+      const aboutRect = aboutEl?.getBoundingClientRect();
       const heroTrack = document.getElementById('top')?.parentElement;
       const heroRect = heroTrack?.getBoundingClientRect();
       const portalDone = heroRect ? heroRect.bottom <= window.innerHeight + 60 : rect.top <= 56;
-      setNavTone(portalDone && rect.top <= 56 && rect.bottom > 56 ? 'light' : 'dark');
+      const lightBottom = aboutRect ? aboutRect.bottom : rect.bottom;
+      setNavTone(portalDone && rect.top <= 56 && lightBottom > 56 ? 'light' : 'dark');
     };
 
     updateTone();

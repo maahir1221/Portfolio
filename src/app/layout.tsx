@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { DM_Sans, Plus_Jakarta_Sans } from 'next/font/google';
+import { Cormorant_Garamond, DM_Sans, Plus_Jakarta_Sans } from 'next/font/google';
 import { PORTFOLIO_CONFIG } from '@/data/portfolio';
 import './globals.css';
 
@@ -18,6 +18,14 @@ const plusJakarta = Plus_Jakarta_Sans({
   display: 'swap',
 });
 
+const cormorant = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-cormorant',
+  display: 'swap',
+});
+
 export const metadata: Metadata = {
   title: PORTFOLIO_CONFIG.brand.roleTitle,
   description: PORTFOLIO_CONFIG.brand.description,
@@ -32,7 +40,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-theme="dark"
-      className={`${dmSans.variable} ${plusJakarta.variable}`}
+      className={`${dmSans.variable} ${plusJakarta.variable} ${cormorant.variable}`}
       suppressHydrationWarning
     >
       <body className="liquid-glass-backdrop min-h-screen antialiased">{children}</body>

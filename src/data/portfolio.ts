@@ -188,4 +188,54 @@ export const PORTFOLIO_CONFIG = {
       },
     ] satisfies ProjectShowcaseItem[],
   },
+  about: {
+    eyebrow: '02 / ABOUT',
+    chapters: [
+      {
+        id: 'chapter-curiosity',
+        number: '01',
+        label: 'Curiosity',
+        headline: 'What makes us curious?',
+        narrative:
+          'It started with curiosity — an interest in new technology and the desire to understand how things work. I was fascinated by what people could create with code, and that curiosity gradually became something I wanted to explore myself.',
+      },
+      {
+        id: 'chapter-inspiration',
+        number: '02',
+        label: 'Inspiration',
+        headline: 'I saw it. I imagined it. I wanted to build it.',
+        narrative:
+          'Seeing beautifully designed websites and digital experiences on social media made me wonder how they were created. I started exploring the world behind those interfaces — the design decisions, the interactions, and the code that brought them to life.',
+      },
+      {
+        id: 'chapter-discovery',
+        number: '03',
+        label: 'Discovery',
+        headline: 'Beyond the interface. Into intelligence.',
+        narrative:
+          'Over time, my curiosity expanded beyond how things look and feel. I became increasingly interested in how technology can learn, interpret information, and solve meaningful problems. That led me towards Python, machine learning, and intelligent systems.',
+      },
+      {
+        id: 'chapter-creation',
+        number: '04',
+        label: 'Creation',
+        headline: 'Ideas into experiments. Experiments into reality.',
+        narrative:
+          'Learning became more meaningful when I started turning ideas into working projects. Through experimentation, development, and collaboration, I began exploring how software, design, and intelligent systems could come together.',
+      },
+      {
+        id: 'chapter-aspiration',
+        number: '05',
+        label: 'Aspiration',
+        headline: 'What can we build next?',
+        narrative:
+          "I'm still learning, experimenting, and discovering new possibilities. My goal is to grow into an AI/ML Engineer — someone who brings together strong software engineering foundations and intelligent systems to create technology that is genuinely useful.",
+        closingStatement: 'Still curious. Always building.',
+        cta: {
+          label: 'Get in touch',
+          href: '#contact',
+        },
+      },
+    ],
+  },
 } as const;
