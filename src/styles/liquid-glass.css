@@ -589,12 +589,12 @@ html[data-theme='dark'],
 
 /* ─────────────────────────────────────────────────────────
    Hero Display Typography (MAAHIR BHAVSAR)
-   Solid warm beige/champagne fill (#D9C3A5) with subtle depth
+   Solid Deep Espresso ink (#302119) harmonised with Warm Ivory
    (zero cursor tracking).
    ───────────────────────────────────────────────────────── */
 .solid-name-letter {
-  color: #d9c3a5;
-  filter: drop-shadow(0 10px 24px rgba(14, 8, 5, 0.36));
+  color: #302119;
+  filter: drop-shadow(0 8px 18px rgba(48, 33, 25, 0.14));
 }
 
 @media (prefers-reduced-motion: reduce) {

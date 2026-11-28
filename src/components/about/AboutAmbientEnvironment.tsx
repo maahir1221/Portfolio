@@ -12,25 +12,36 @@ export function AboutAmbientEnvironment() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 overflow-clip"
     >
-      {/* Static base colour-temperature field across all 5 narrative chapters */}
+      {/* Progressive entry container: top vertical feather + scroll-linked opacity fade-in */}
       <div
-        className="absolute inset-0"
+        data-about-ambient-canvas
+        className="absolute inset-0 will-change-[opacity]"
         style={{
-          backgroundImage: [
-            'radial-gradient(64rem 46rem at 14% 7%, rgba(232, 214, 185, 0.72), transparent 68%)',
-            'radial-gradient(50rem 38rem at 86% 20%, rgba(217, 154, 145, 0.25), transparent 66%)',
-            'radial-gradient(68rem 52rem at 78% 46%, rgba(120, 155, 154, 0.24), transparent 68%)',
-            'radial-gradient(56rem 42rem at 18% 54%, rgba(158, 173, 177, 0.28), transparent 68%)',
-            'radial-gradient(54rem 40rem at 22% 72%, rgba(232, 214, 185, 0.54), transparent 68%)',
-            'radial-gradient(62rem 48rem at 74% 92%, rgba(232, 214, 185, 0.72), transparent 66%)',
-          ].join(', '),
+          maskImage:
+            'linear-gradient(to bottom, transparent 0px, rgba(0, 0, 0, 0.3) 130px, rgba(0, 0, 0, 0.85) 260px, black 400px)',
+          WebkitMaskImage:
+            'linear-gradient(to bottom, transparent 0px, rgba(0, 0, 0, 0.3) 130px, rgba(0, 0, 0, 0.85) 260px, black 400px)',
         }}
-      />
+      >
+        {/* Static base colour-temperature field across all 5 narrative chapters */}
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage: [
+              'radial-gradient(64rem 46rem at 14% 7%, rgba(232, 214, 185, 0.72), transparent 68%)',
+              'radial-gradient(50rem 38rem at 86% 20%, rgba(217, 154, 145, 0.25), transparent 66%)',
+              'radial-gradient(68rem 52rem at 78% 46%, rgba(120, 155, 154, 0.24), transparent 68%)',
+              'radial-gradient(56rem 42rem at 18% 54%, rgba(158, 173, 177, 0.28), transparent 68%)',
+              'radial-gradient(54rem 40rem at 22% 72%, rgba(232, 214, 185, 0.54), transparent 68%)',
+              'radial-gradient(62rem 48rem at 74% 92%, rgba(232, 214, 185, 0.72), transparent 66%)',
+            ].join(', '),
+          }}
+        />
 
-      {/* Reactive Chapter-Scoped Ambient Depth Auras (scroll parallax + subtle scale; closest-side eliminates edge seams) */}
-      <div
-        data-ambient-orb="warm-curiosity"
-        className="about-gpu-layer pointer-events-none absolute -left-36 -top-12 h-[48rem] w-[48rem] opacity-75"
+        {/* Reactive Chapter-Scoped Ambient Depth Auras (scroll parallax + subtle scale; closest-side eliminates edge seams) */}
+        <div
+          data-ambient-orb="warm-curiosity"
+          className="about-gpu-layer pointer-events-none absolute -left-36 top-6 h-[48rem] w-[48rem] opacity-75"
         style={{
           contain: 'layout style',
           background:
@@ -97,6 +108,7 @@ export function AboutAmbientEnvironment() {
 
       {/* Subtle static paper micro-sheen matching Selected Work */}
       <div className="work-grain-overlay absolute inset-0" />
+      </div>
     </div>
   );
 }

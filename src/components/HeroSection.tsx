@@ -97,7 +97,7 @@ export function HeroSection() {
             trigger: track,
             start: 'top top',
             end: 'bottom bottom',
-            scrub: 0.55,
+            scrub: 0.3,
             invalidateOnRefresh: true,
           },
         });
@@ -141,42 +141,45 @@ export function HeroSection() {
           0.26,
         );
 
-        // Phase B (0.20 -> 0.72): Terracotta circle expands progressively past all corners
+        // Phase B (0.18 -> 0.64): Terracotta circle expands progressively past all corners
         scrollTl.to(
           circleRef.current,
-          { scale: 4.4, ease: 'power2.inOut', duration: 0.52 },
-          0.2,
+          { scale: 4.4, ease: 'power2.inOut', duration: 0.46 },
+          0.18,
         );
 
-        // Portrait swells subtly then dissolves completely BEFORE the next portal opens
+        // Portrait swells subtly then dissolves completely BEFORE the cream portal opens
         scrollTl.to(
           portraitRef.current,
-          { scale: 1.05, y: 12, ease: 'power1.inOut', duration: 0.34 },
-          0.2,
+          { scale: 1.05, y: 12, ease: 'power1.inOut', duration: 0.3 },
+          0.18,
         );
         scrollTl.to(
           portraitRef.current,
-          { opacity: 0, ease: 'power2.in', duration: 0.2 },
-          0.42,
+          { opacity: 0, ease: 'power2.in', duration: 0.18 },
+          0.38,
         );
 
-        // Phase C (0.66 -> 0.92): Circular clip-path opens cleanly over the full terracotta wipe
-        // into matching Warm Ivory, then hands off (0.92 -> 0.98) so #work owns viewport & entrance animation.
+        // Phase C (0.56 -> 0.86): Cream circle completes full-viewport reveal FIRST.
+        // Hero stays at full opacity until #work reaches viewport top (0.952), so no
+        // root background sliver or washed-out Work foreground is ever exposed before
+        // Stage 2 animates #work & SURAKSHIT cleanly in.
         scrollTl.fromTo(
           nextPortalRef.current,
           { clipPath: 'circle(0% at 50% 42%)' },
           {
             clipPath: 'circle(140% at 50% 42%)',
             ease: 'power2.inOut',
-            duration: 0.26,
+            duration: 0.3,
           },
-          0.66,
+          0.56,
         );
         scrollTl.to(
           heroSectionRef.current,
-          { autoAlpha: 0, ease: 'power1.out', duration: 0.06 },
-          0.92,
+          { autoAlpha: 0, ease: 'none', duration: 0.01 },
+          0.952,
         );
+        scrollTl.to({}, { duration: 0.038 }, 0.962);
       }, track);
 
       return () => ctx.revert();
@@ -205,20 +208,20 @@ export function HeroSection() {
   };
 
   return (
-    <div ref={scrollTrackRef} className="relative z-20 h-[225svh] w-full">
+    <div ref={scrollTrackRef} className="pointer-events-none relative z-20 h-[184svh] w-full">
       <section
         ref={heroSectionRef}
         id="top"
         aria-label="Introduction"
-        className="sticky top-0 flex h-[100svh] w-full flex-col justify-between overflow-hidden px-5 pt-20 pb-5 sm:px-8 lg:px-14 lg:pt-0 lg:pb-6"
+        className="pointer-events-auto sticky top-0 flex h-[100svh] w-full flex-col justify-between overflow-hidden bg-[#F7F1E7] px-5 pt-20 pb-5 text-[#18252D] sm:px-8 lg:px-14 lg:pt-0 lg:pb-6"
       >
-        {/* Subtle warm radial glow anchoring the central terracotta circle */}
+        {/* Subtle warm Champagne & Dusty Rose glow harmonising with About section backdrop */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-[40%] -z-10 h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-75 blur-3xl sm:h-[700px] sm:w-[700px] lg:h-[780px] lg:w-[780px]"
+          className="pointer-events-none absolute left-1/2 top-[40%] -z-10 h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-90 blur-3xl sm:h-[700px] sm:w-[700px] lg:h-[780px] lg:w-[780px]"
           style={{
             background:
-              'radial-gradient(circle, rgba(227, 140, 112, 0.24) 0%, rgba(196, 109, 78, 0.14) 42%, rgba(48, 33, 25, 0) 74%)',
+              'radial-gradient(circle, rgba(232, 214, 185, 0.85) 0%, rgba(217, 154, 145, 0.25) 45%, rgba(247, 241, 231, 0) 74%)',
           }}
         />
 
@@ -227,21 +230,21 @@ export function HeroSection() {
           ref={badgesRowRef}
           className="relative z-30 mx-auto flex w-full max-w-[1699px] flex-wrap items-center justify-between gap-2.5 lg:pt-[15.2vh]"
         >
-          {/* Availability Badge (Liquid Glass Chip) */}
+          {/* Availability Badge (Light Liquid Glass Chip) */}
           <div
             ref={availabilityChipRef}
-            className="liquid-glass-chip max-w-full px-3 py-1.5 text-[11px] font-medium tracking-[0.01em] text-[#F5EBDD]/90 sm:px-3.5 sm:text-[12.5px]"
+            className="liquid-glass-chip--light max-w-full px-3 py-1.5 text-[11px] font-medium tracking-[0.01em] text-[#302119]/90 sm:px-3.5 sm:text-[12.5px]"
           >
-            <Briefcase size={13} strokeWidth={1.8} className="shrink-0 text-[#E38C70]" aria-hidden="true" />
+            <Briefcase size={13} strokeWidth={1.8} className="shrink-0 text-[#C46D4E]" aria-hidden="true" />
             <span className="truncate">{hero.availability}</span>
           </div>
 
-          {/* Location Badge (Liquid Glass Chip) */}
+          {/* Location Badge (Light Liquid Glass Chip) */}
           <div
             ref={locationChipRef}
-            className="liquid-glass-chip px-3 py-1.5 text-[11px] font-medium tracking-[0.01em] text-[#F5EBDD]/90 sm:px-3.5 sm:text-[12.5px]"
+            className="liquid-glass-chip--light px-3 py-1.5 text-[11px] font-medium tracking-[0.01em] text-[#302119]/90 sm:px-3.5 sm:text-[12.5px]"
           >
-            <MapPin size={13} strokeWidth={1.8} className="shrink-0 text-[#E38C70]" aria-hidden="true" />
+            <MapPin size={13} strokeWidth={1.8} className="shrink-0 text-[#C46D4E]" aria-hidden="true" />
             <span>{hero.location}</span>
           </div>
         </div>
@@ -252,10 +255,10 @@ export function HeroSection() {
           className="relative z-30 mx-auto mt-6 w-full max-w-[1699px] lg:mt-5 lg:mb-auto"
         >
           <div className="max-w-[430px]">
-            <h1 className="text-[clamp(1.65rem,2.08vw,2.2rem)] font-bold leading-[1.15] tracking-[-0.02em] text-[#F5EBDD]">
+            <h1 className="text-[clamp(1.65rem,2.08vw,2.2rem)] font-bold leading-[1.15] tracking-[-0.02em] text-[#18252D]">
               {hero.headlineLeading}{' '}
               <span className="block sm:inline lg:block">
-                <em className="font-semibold italic text-[#E38C70]">{hero.headlineAccent}</em>{' '}
+                <em className="font-semibold italic text-[#C46D4E]">{hero.headlineAccent}</em>{' '}
                 {hero.headlineTrailing}
               </span>
             </h1>
@@ -265,7 +268,7 @@ export function HeroSection() {
               <a
                 href={hero.primaryCta.href}
                 onClick={handleWorkClick}
-                className="group inline-flex items-center gap-2 rounded-full bg-[#E38C70] px-5 py-3 text-[11px] font-bold uppercase tracking-[0.09em] text-[#1E140F] shadow-[0_10px_26px_rgba(196,109,78,0.34)] transition-[background-color,color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-[#C46D4E] hover:text-[#F5EBDD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5EBDD]"
+                className="group inline-flex items-center gap-2 rounded-full bg-[#C46D4E] px-5 py-3 text-[11px] font-bold uppercase tracking-[0.09em] text-[#F7F1E7] shadow-[0_12px_28px_rgba(196,109,78,0.28)] transition-[background-color,color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-[#302119] hover:text-[#F5EBDD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#302119]"
               >
                 <span>{hero.primaryCta.label}</span>
                 <ArrowUpRight
@@ -276,14 +279,13 @@ export function HeroSection() {
                 />
               </a>
 
-              {/* Secondary CTA — Liquid Glass */}
+              {/* Secondary CTA — Light Liquid Glass */}
               {hero.secondaryCta.href ? (
                 <a
                   ref={resumeLinkRef}
                   href={hero.secondaryCta.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="liquid-glass liquid-glass--hover liquid-glass-halo inline-flex items-center gap-2 rounded-full px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.09em] text-[#F5EBDD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E38C70]"
+                  download="Maahir-Bhavsar-Resume.pdf"
+                  className="liquid-glass liquid-glass--light liquid-glass--hover liquid-glass-halo inline-flex items-center gap-2 rounded-full px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.09em] text-[#18252D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C46D4E]"
                 >
                   <span>{hero.secondaryCta.label}</span>
                   <Download size={13.5} strokeWidth={2} aria-hidden="true" />
@@ -294,7 +296,7 @@ export function HeroSection() {
                   type="button"
                   onClick={() => setResumeHintOpen((prev) => !prev)}
                   aria-expanded={resumeHintOpen}
-                  className="liquid-glass liquid-glass--hover liquid-glass-halo inline-flex items-center gap-2 rounded-full px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.09em] text-[#F5EBDD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E38C70] cursor-pointer"
+                  className="liquid-glass liquid-glass--light liquid-glass--hover liquid-glass-halo inline-flex items-center gap-2 rounded-full px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.09em] text-[#18252D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C46D4E] cursor-pointer"
                 >
                   <span>{hero.secondaryCta.label}</span>
                   <Download size={13.5} strokeWidth={2} aria-hidden="true" />
@@ -334,9 +336,9 @@ export function HeroSection() {
             className="will-change-transform absolute left-1/2 top-1/2 z-[5] aspect-square w-[270px] -translate-x-1/2 -translate-y-1/2 origin-center rounded-full sm:w-[370px] lg:top-[8.4%] lg:w-[clamp(440px,min(66.5svh,38.5vw),650px)] lg:translate-y-0"
             style={{
               background:
-                'radial-gradient(circle at 38% 32%, #E38C70 0%, #C46D4E 60%, #9E4E33 100%)',
+                'radial-gradient(circle at 38% 32%, #E38C70 0%, #C46D4E 62%, #A95437 100%)',
               boxShadow:
-                '0 0 95px rgba(196, 109, 78, 0.25), inset 0 -16px 40px rgba(48, 33, 25, 0.26)',
+                '0 24px 72px rgba(196, 109, 78, 0.24), inset 0 -14px 36px rgba(73, 51, 38, 0.16)',
             }}
           />
 
@@ -346,39 +348,49 @@ export function HeroSection() {
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-1/2 z-[10] flex -translate-y-1/2 select-none justify-center overflow-hidden lg:top-[46.5%]"
           >
-            <p className="font-display whitespace-nowrap text-center text-[clamp(1.85rem,8.25vw,9.1rem)] font-extrabold uppercase leading-none tracking-[0.02em] text-transparent [-webkit-text-stroke:1px_rgba(245,235,221,0.16)]">
+            <p className="font-display whitespace-nowrap text-center text-[clamp(1.85rem,8.25vw,9.1rem)] font-extrabold uppercase leading-none tracking-[0.02em] text-transparent [-webkit-text-stroke:1px_rgba(48,33,25,0.12)]">
               {hero.backgroundOutlineText}
             </p>
           </div>
 
-          {/* Maahir Portrait Cutout Centered Over Circle */}
+          {/* Maahir Portrait Cutout Centered Over Circle (two-stage soft lower & side-corner feather) */}
           <div
             ref={portraitRef}
             className="will-change-transform pointer-events-none relative z-[20] flex h-full w-full items-end justify-center lg:absolute lg:left-1/2 lg:top-[8.6%] lg:h-[clamp(540px,82.5svh,805px)] lg:w-auto lg:-translate-x-1/2"
             style={{
               maskImage:
-                'linear-gradient(to bottom, black 0%, black 80%, rgba(0,0,0,0.65) 90%, transparent 100%)',
+                'linear-gradient(to bottom, black 0%, black 68%, rgba(0,0,0,0.85) 78%, rgba(0,0,0,0.28) 90%, transparent 98%)',
               WebkitMaskImage:
-                'linear-gradient(to bottom, black 0%, black 80%, rgba(0,0,0,0.65) 90%, transparent 100%)',
+                'linear-gradient(to bottom, black 0%, black 68%, rgba(0,0,0,0.85) 78%, rgba(0,0,0,0.28) 90%, transparent 98%)',
             }}
           >
-            <img
-              src={hero.portrait.src}
-              alt={hero.portrait.alt}
-              className="h-full w-auto max-w-full object-contain object-bottom select-none lg:max-w-none"
-              draggable={false}
-            />
+            <div
+              className="flex h-full w-auto max-w-full items-end justify-center"
+              style={{
+                maskImage:
+                  'radial-gradient(ellipse 62% 76% at 50% 40%, black 66%, rgba(0,0,0,0.68) 84%, transparent 98%)',
+                WebkitMaskImage:
+                  'radial-gradient(ellipse 62% 76% at 50% 40%, black 66%, rgba(0,0,0,0.68) 84%, transparent 98%)',
+              }}
+            >
+              <img
+                src={hero.portrait.src}
+                alt={hero.portrait.alt}
+                className="h-full w-auto max-w-full object-contain object-bottom select-none"
+                draggable={false}
+              />
+            </div>
           </div>
         </div>
 
-        {/* Subtle Espresso Floor Scrim so lower suit melts seamlessly behind name */}
+        {/* Subtle Warm Ivory Floor Scrim so lower suit melts seamlessly behind name */}
         <div
           ref={floorScrimRef}
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 z-[25] h-[22%] lg:h-[26%]"
           style={{
             background:
-              'linear-gradient(to top, #1d130e 18%, rgba(29, 19, 14, 0.78) 54%, rgba(29, 19, 14, 0) 100%)',
+              'linear-gradient(to top, #F7F1E7 16%, rgba(247, 241, 231, 0.84) 52%, rgba(247, 241, 231, 0) 100%)',
           }}
         />
 

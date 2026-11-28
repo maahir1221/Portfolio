@@ -44,12 +44,14 @@ function CircularGlassButton({
 
   if (item.href) {
     const isExternal = item.href.startsWith('http');
+    const isPdf = item.href.toLowerCase().endsWith('.pdf');
     return (
       <a
         ref={anchorRef}
         href={item.href}
         target={isExternal ? '_blank' : undefined}
         rel={isExternal ? 'noopener noreferrer' : undefined}
+        download={isPdf ? 'Maahir-Bhavsar-Resume.pdf' : undefined}
         aria-label={item.label}
         title={item.label}
         className={sharedClasses}
@@ -78,41 +80,16 @@ export function Navbar() {
   const isHomePage = pathname === '/';
   const [activeHint, setActiveHint] = useState<SocialLinkItem | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [navTone, setNavTone] = useState<'dark' | 'light'>(isHomePage ? 'dark' : 'light');
+  const [navTone, setNavTone] = useState<'dark' | 'light'>('light');
+  const logoRef = useRef<HTMLAnchorElement>(null);
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
 
+  useLiquidGlass(logoRef, { interactive: true, haloSize: 96 });
   useLiquidGlass(mobileToggleRef, { interactive: true, haloSize: 96 });
 
   useEffect(() => {
-    if (!isHomePage) {
-      setNavTone('light');
-      return;
-    }
-
-    const updateTone = () => {
-      const workEl = document.getElementById('work');
-      if (!workEl) {
-        setNavTone('dark');
-        return;
-      }
-      const rect = workEl.getBoundingClientRect();
-      const aboutEl = document.getElementById('about');
-      const aboutRect = aboutEl?.getBoundingClientRect();
-      const heroTrack = document.getElementById('top')?.parentElement;
-      const heroRect = heroTrack?.getBoundingClientRect();
-      const portalDone = heroRect ? heroRect.bottom <= window.innerHeight + 60 : rect.top <= 56;
-      const lightBottom = aboutRect ? aboutRect.bottom : rect.bottom;
-      setNavTone(portalDone && rect.top <= 56 && lightBottom > 56 ? 'light' : 'dark');
-    };
-
-    updateTone();
-    window.addEventListener('scroll', updateTone, { passive: true });
-    window.addEventListener('resize', updateTone, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', updateTone);
-      window.removeEventListener('resize', updateTone);
-    };
+    setNavTone('light');
   }, [isHomePage]);
 
   useEffect(() => {
@@ -152,15 +129,18 @@ export function Navbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-40 px-5 pt-4 sm:px-8 sm:pt-5 lg:px-14 lg:pt-6">
       <div className="mx-auto flex max-w-[1699px] items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr]">
-        {/* Left: Personal Monogram */}
+        {/* Left: Personal Monogram in compact Liquid Glass surface */}
         <div className="flex items-center">
           <a
+            ref={logoRef}
             href={resolveHref('#top')}
             onClick={(e) => handleNavClick(e, '#top')}
             aria-label="Maahir Bhavsar — Back to top"
-            className="inline-flex items-center rounded-md py-1 pr-2 transition-opacity duration-200 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C46D4E]"
+            className={`liquid-glass liquid-glass--hover liquid-glass-halo inline-flex h-8 sm:h-9 items-center justify-center rounded-full px-3 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C46D4E] cursor-pointer ${
+              navTone === 'light' ? 'liquid-glass--light' : ''
+            }`}
           >
-            <Monogram tone={navTone} className="h-[24px] w-auto sm:h-[26px]" />
+            <Monogram tone={navTone} className="h-[15px] w-auto sm:h-[16px]" />
           </a>
         </div>
 

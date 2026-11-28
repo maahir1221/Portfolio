@@ -63,8 +63,8 @@ export const PORTFOLIO_CONFIG = {
     },
     secondaryCta: {
       label: 'RÉSUMÉ',
-      href: null as string | null,
-      setupHint: 'Add your résumé PDF path (e.g. /resume/Maahir-Bhavsar-Resume.pdf) in src/data/portfolio.ts',
+      href: '/files/Maahir-Bhavsar-Resume.pdf' as string | null,
+      setupHint: 'Add your résumé PDF path (e.g. /files/Maahir-Bhavsar-Resume.pdf) in src/data/portfolio.ts',
     },
     portrait: {
       /**
@@ -80,25 +80,25 @@ export const PORTFOLIO_CONFIG = {
     {
       id: 'email',
       label: 'Email',
-      href: null,
+      href: 'mailto:maahirbhavsar@gmail.com',
       setupHint: 'Configure mailto: link in src/data/portfolio.ts',
     },
     {
       id: 'linkedin',
       label: 'LinkedIn',
-      href: null,
+      href: 'https://www.linkedin.com/in/maahirb/',
       setupHint: 'Configure LinkedIn profile URL in src/data/portfolio.ts',
     },
     {
       id: 'github',
       label: 'GitHub',
-      href: null,
+      href: 'https://github.com/maahir1221',
       setupHint: 'Configure GitHub profile URL in src/data/portfolio.ts',
     },
     {
       id: 'resume',
       label: 'Résumé',
-      href: null,
+      href: '/files/Maahir-Bhavsar-Resume.pdf',
       setupHint: 'Configure résumé PDF URL in src/data/portfolio.ts',
     },
   ] satisfies SocialLinkItem[],

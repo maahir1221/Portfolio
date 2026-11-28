@@ -31,6 +31,7 @@ interface ParallaxNode {
  */
 export function AboutSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const chapterNavRef = useRef<HTMLDivElement>(null);
   const ctaRef = useRef<HTMLAnchorElement>(null);
   const [activeChapter, setActiveChapter] = useState(0);
 
@@ -81,12 +82,15 @@ export function AboutSection() {
     );
 
     const vh = window.innerHeight || 900;
-    for (const group of revealGroups) {
+    const isInitiallyVisible = (group: HTMLElement) => {
       const rect = group.getBoundingClientRect();
-      group.setAttribute(
-        'data-in-view',
-        rect.top < vh * 0.96 && rect.bottom > vh * 0.04 ? 'true' : 'false',
-      );
+      const key = group.getAttribute('data-reveal-group');
+      const enterFloor = key === 'about-opener' ? 0.8 : key === 'chapter-01' ? 0.72 : 0.96;
+      return rect.top < vh * enterFloor && rect.bottom > vh * 0.04;
+    };
+
+    for (const group of revealGroups) {
+      group.setAttribute('data-in-view', isInitiallyVisible(group) ? 'true' : 'false');
     }
     for (const ch of chapterNodes) {
       const rect = ch.getBoundingClientRect();
@@ -98,16 +102,29 @@ export function AboutSection() {
 
     section.setAttribute('data-motion-ready', 'true');
 
-    const enterObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.setAttribute('data-in-view', 'true');
-          }
+    const handleIntersect = (entries: IntersectionObserverEntry[]) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.setAttribute('data-in-view', 'true');
         }
-      },
-      { rootMargin: '-4% 0px -6% 0px', threshold: 0.02 },
-    );
+      }
+    };
+
+    // Coordinated Work-to-About handoff thresholds:
+    // 02 / ABOUT enters first (78% vh), followed progressively by Chapter 01 (70% vh),
+    // while chapters 02-05 use standard viewport entry.
+    const openerObserver = new IntersectionObserver(handleIntersect, {
+      rootMargin: '-4% 0px -22% 0px',
+      threshold: 0.02,
+    });
+    const ch1Observer = new IntersectionObserver(handleIntersect, {
+      rootMargin: '-4% 0px -30% 0px',
+      threshold: 0.02,
+    });
+    const enterObserver = new IntersectionObserver(handleIntersect, {
+      rootMargin: '-4% 0px -6% 0px',
+      threshold: 0.02,
+    });
 
     const exitObserver = new IntersectionObserver(
       (entries) => {
@@ -121,7 +138,14 @@ export function AboutSection() {
     );
 
     revealGroups.forEach((group) => {
-      enterObserver.observe(group);
+      const key = group.getAttribute('data-reveal-group');
+      if (key === 'about-opener') {
+        openerObserver.observe(group);
+      } else if (key === 'chapter-01') {
+        ch1Observer.observe(group);
+      } else {
+        enterObserver.observe(group);
+      }
       exitObserver.observe(group);
     });
 
@@ -155,6 +179,8 @@ export function AboutSection() {
     });
 
     return () => {
+      openerObserver.disconnect();
+      ch1Observer.disconnect();
       enterObserver.disconnect();
       exitObserver.disconnect();
       ambientObserver.disconnect();
@@ -171,7 +197,10 @@ export function AboutSection() {
     const desktopQuery = window.matchMedia('(min-width: 1024px)');
     if (motionQuery.matches) return;
 
+    const ambientCanvas = section.querySelector<HTMLElement>('[data-about-ambient-canvas]');
+    const chapterNav = chapterNavRef.current;
     let nodes: ParallaxNode[] = [];
+    let sectionDocTop = 0;
     let isDesktop = desktopQuery.matches;
     let vh = window.innerHeight || 900;
     let rafId = 0;
@@ -180,6 +209,7 @@ export function AboutSection() {
       isDesktop = desktopQuery.matches;
       vh = window.innerHeight || 900;
       const scrollY = window.scrollY;
+      sectionDocTop = section.getBoundingClientRect().top + scrollY;
       const nextNodes: ParallaxNode[] = [];
 
       const push = (el: HTMLElement, kind: ParallaxNode['kind'], idx: number) => {
@@ -231,6 +261,20 @@ export function AboutSection() {
     const paint = () => {
       rafId = 0;
       const sy = window.scrollY;
+
+      // Progressive scroll-linked emergence of About's atmospheric backdrop & grid
+      // as #work exits upward (0 -> 1 smoothly, bidirectional on reverse scroll).
+      if (ambientCanvas) {
+        const rawT = Math.max(0, Math.min(1, (sy + vh * 0.9 - sectionDocTop) / (vh * 0.56)));
+        const easedEnv = rawT * rawT * (3 - 2 * rawT);
+        ambientCanvas.style.opacity = easedEnv.toFixed(3);
+        if (chapterNav) {
+          const navT = Math.max(0, Math.min(1, (rawT - 0.12) / 0.58));
+          const easedNav = navT * navT * (3 - 2 * navT);
+          chapterNav.style.opacity = easedNav.toFixed(3);
+        }
+      }
+
       const cullPad = 180;
       const vTop = sy - cullPad;
       const vBottom = sy + vh + cullPad;
@@ -283,6 +327,9 @@ export function AboutSection() {
 
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
     ro?.observe(section);
+    if (section.previousElementSibling) {
+      ro?.observe(section.previousElementSibling);
+    }
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
     desktopQuery.addEventListener('change', onResize);
@@ -297,6 +344,8 @@ export function AboutSection() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
       desktopQuery.removeEventListener('change', onResize);
+      if (ambientCanvas) ambientCanvas.style.opacity = '';
+      if (chapterNav) chapterNav.style.opacity = '';
       nodes.forEach((n) => {
         n.el.style.transform = '';
       });
@@ -317,12 +366,15 @@ export function AboutSection() {
       ref={sectionRef}
       id="about"
       aria-label="About Maahir Bhavsar"
-      className="relative z-10 w-full scroll-mt-20 overflow-x-clip border-t border-[#18252D]/10 bg-[#F7F1E7] text-[#18252D]"
+      className="relative z-10 w-full scroll-mt-20 overflow-x-clip bg-[#F7F1E7] text-[#18252D]"
     >
       <AboutAmbientEnvironment />
 
       {/* Sticky Editorial Chapter Indicator on wide screens (smooth GPU-sliding active pill) */}
-      <div className="pointer-events-none sticky top-28 z-30 ml-auto hidden h-0 max-w-[1699px] items-start justify-end px-8 2xl:flex lg:px-14">
+      <div
+        ref={chapterNavRef}
+        className="pointer-events-none sticky top-28 z-30 ml-auto hidden h-0 max-w-[1699px] items-start justify-end px-8 2xl:flex lg:px-14"
+      >
         <LiquidGlassSurface
           interactive
           haloSize={110}
@@ -360,10 +412,15 @@ export function AboutSection() {
       </div>
 
       <div className="relative z-10 mx-auto max-w-[1440px] px-5 pb-28 pt-20 sm:px-8 sm:pb-36 sm:pt-28 lg:px-14 lg:pt-24">
-        {/* Section Editorial Opener Eyebrow */}
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#C46D4E]">
-          {about.eyebrow}
-        </p>
+        {/* Section Editorial Opener Eyebrow — emerges first as Work leaves the viewport */}
+        <div data-reveal-group="about-opener">
+          <p
+            style={motionVars({ '--d': '0ms', '--ry': '20px', '--rdur': '640ms' })}
+            className="about-reveal-item text-xs font-semibold uppercase tracking-[0.22em] text-[#C46D4E]"
+          >
+            {about.eyebrow}
+          </p>
+        </div>
 
         {/* ══════════════════════════════════════════════════
             CHAPTER 01 — CURIOSITY
@@ -387,7 +444,7 @@ export function AboutSection() {
             <div className="lg:col-span-10">
               <div data-parallax="badge" className="about-gpu-layer">
                 <div
-                  style={motionVars({ '--d': '0ms', '--rx': '-14px', '--ry': '12px', '--rdur': '600ms' })}
+                  style={motionVars({ '--d': '40ms', '--rx': '-10px', '--ry': '16px', '--rdur': '620ms' })}
                   className="about-reveal-item inline-block"
                 >
                   <LiquidGlassSurface
@@ -409,7 +466,7 @@ export function AboutSection() {
                 <span className="block font-editorial text-[clamp(4.2rem,10.2vw,10.5rem)] font-semibold leading-[0.82] tracking-[-0.04em]">
                   <span className="about-mask-wrap">
                     <span
-                      style={motionVars({ '--d': '60ms', '--dur': '920ms', '--ty': '68px', '--s0': 1.08 })}
+                      style={motionVars({ '--d': '140ms', '--dur': '920ms', '--ty': '68px', '--s0': 1.08 })}
                       className="about-word inline-block"
                     >
                       What
@@ -420,12 +477,12 @@ export function AboutSection() {
                 <span className="mt-4 flex items-center gap-4 sm:ml-[18%] sm:mt-5 lg:ml-[24%]">
                   <span
                     aria-hidden="true"
-                    style={motionVars({ '--d': '180ms', '--rdur': '860ms' })}
+                    style={motionVars({ '--d': '250ms', '--rdur': '860ms' })}
                     className="about-rule-draw h-px w-10 bg-[#18252D]/35 sm:w-20"
                   />
                   <span className="about-mask-wrap">
                     <span
-                      style={motionVars({ '--d': '230ms', '--dur': '820ms', '--tx': '-34px', '--ty': '0px' })}
+                      style={motionVars({ '--d': '300ms', '--dur': '820ms', '--tx': '-34px', '--ty': '0px' })}
                       className="about-word inline-flex items-baseline gap-2.5"
                     >
                       <span className="font-sans text-[clamp(0.85rem,1.4vw,1.25rem)] font-medium uppercase tracking-[0.28em] text-[#293A43]/80">
@@ -442,7 +499,7 @@ export function AboutSection() {
                   <span className="about-mask-wrap--unclipped">
                     <em
                       style={motionVars({
-                        '--d': '340ms',
+                        '--d': '410ms',
                         '--dur': '1120ms',
                         '--tx': '26px',
                         '--ty': '76px',
@@ -453,7 +510,7 @@ export function AboutSection() {
                       curious
                       <span
                         style={motionVars({
-                          '--d': '520ms',
+                          '--d': '560ms',
                           '--dur': '1020ms',
                           '--ty': '32px',
                           '--s0': 0.72,

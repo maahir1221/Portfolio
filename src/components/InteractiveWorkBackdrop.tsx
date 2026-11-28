@@ -29,6 +29,14 @@ export function InteractiveWorkBackdrop() {
           }}
         />
         <div className="work-grain-overlay absolute inset-0" />
+        {/* Soft lower cream blend melts Work's cool teal/slate washes smoothly into #about */}
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[24%]"
+          style={{
+            background:
+              'linear-gradient(to bottom, rgba(247, 241, 231, 0) 0%, rgba(247, 241, 231, 0.72) 58%, #F7F1E7 100%)',
+          }}
+        />
       </div>
     </div>
   );

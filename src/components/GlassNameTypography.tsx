@@ -11,7 +11,7 @@ interface GlassNameTypographyProps {
 }
 
 /**
- * Oversized hero name typography in solid warm champagne/beige (#D9C3A5)
+ * Oversized hero name typography in Deep Espresso (#302119)
  * with subtle dimensional shadow and independent first/last word wrappers
  * for entrance & scroll choreography.
  */
@@ -36,7 +36,7 @@ export function GlassNameTypography({
   return (
     <p
       aria-label={fullName}
-      className="font-display flex select-none items-baseline justify-center whitespace-nowrap text-center text-[clamp(1.45rem,6.65vw,3.5rem)] sm:text-[clamp(2.6rem,8.2vw,5.8rem)] lg:text-[clamp(3.2rem,9.1vw,10.1rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.025em] text-[#D9C3A5]"
+      className="font-display flex select-none items-baseline justify-center whitespace-nowrap text-center text-[clamp(1.45rem,6.65vw,3.5rem)] sm:text-[clamp(2.6rem,8.2vw,5.8rem)] lg:text-[clamp(3.2rem,9.1vw,10.1rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.025em] text-[#302119]"
     >
       <span ref={firstWordRef} className="inline-flex will-change-transform">
         {renderWord(firstName, 'first')}

@@ -30,37 +30,44 @@ export function SelectedWorkSection() {
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
-        // 1. Choreographed Work Introduction Entrance
+        // 1. Stage 2: Choreographed Work Introduction + First Tile Entrance
+        // Fires only after Hero's expanding cream circle has completed full coverage.
         const eyebrow = introWrap.querySelector<HTMLElement>('[data-work-intro="eyebrow"]');
         const lines = introWrap.querySelectorAll<HTMLElement>('[data-work-intro="line"]');
         const desc = introWrap.querySelector<HTMLElement>('[data-work-intro="desc"]');
         const indexWrap = introWrap.querySelector<HTMLElement>('[data-work-intro="index-wrap"]');
         const indexItems = introWrap.querySelectorAll<HTMLElement>('[data-work-intro="index-item"]');
         const cta = introWrap.querySelector<HTMLElement>('[data-work-intro="cta"]');
+        const firstCardSlot = slotRefs.current[0];
 
         if (eyebrow) gsap.set(eyebrow, { opacity: 0, y: 18 });
-        if (lines.length > 0) gsap.set(lines, { opacity: 0, y: 28 });
-        if (desc) gsap.set(desc, { opacity: 0, y: 20 });
-        if (indexWrap) gsap.set(indexWrap, { opacity: 0, y: 24 });
-        if (indexItems.length > 0) gsap.set(indexItems, { opacity: 0, y: 16 });
-        if (cta) gsap.set(cta, { opacity: 0, y: 16 });
+        if (lines.length > 0) gsap.set(lines, { opacity: 0, y: 24 });
+        if (desc) gsap.set(desc, { opacity: 0, y: 16 });
+        if (indexWrap) gsap.set(indexWrap, { opacity: 0, y: 22 });
+        if (indexItems.length > 0) gsap.set(indexItems, { opacity: 0, y: 12 });
+        if (cta) gsap.set(cta, { opacity: 0, y: 14 });
+        if (firstCardSlot) gsap.set(firstCardSlot, { opacity: 0, y: 26 });
 
         const introTl = gsap.timeline({
           scrollTrigger: {
             trigger: introWrap,
-            start: 'top 15%',
-            once: true,
+            start: 'top top+=1',
+            toggleActions: 'play none none reverse',
           },
         });
 
         if (eyebrow) {
-          introTl.to(eyebrow, {
-            opacity: 1,
-            y: 0,
-            duration: 0.5,
-            ease: 'power3.out',
-            clearProps: 'transform',
-          });
+          introTl.to(
+            eyebrow,
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.38,
+              ease: 'power3.out',
+              clearProps: 'transform',
+            },
+            0,
+          );
         }
         if (lines.length > 0) {
           introTl.to(
@@ -68,26 +75,26 @@ export function SelectedWorkSection() {
             {
               opacity: 1,
               y: 0,
-              duration: 0.62,
-              stagger: 0.08,
+              duration: 0.5,
+              stagger: 0.065,
               ease: 'power3.out',
               clearProps: 'transform',
             },
-            0.08,
-          );
-        }
-        if (desc) {
-          introTl.to(
-            desc,
-            { opacity: 1, y: 0, duration: 0.54, ease: 'power3.out', clearProps: 'transform' },
-            0.26,
+            0.04,
           );
         }
         if (indexWrap) {
           introTl.to(
             indexWrap,
-            { opacity: 1, y: 0, duration: 0.56, ease: 'power3.out', clearProps: 'transform' },
-            0.18,
+            { opacity: 1, y: 0, duration: 0.48, ease: 'power3.out', clearProps: 'transform' },
+            0.1,
+          );
+        }
+        if (desc) {
+          introTl.to(
+            desc,
+            { opacity: 1, y: 0, duration: 0.44, ease: 'power3.out', clearProps: 'transform' },
+            0.14,
           );
         }
         if (indexItems.length > 0) {
@@ -96,19 +103,32 @@ export function SelectedWorkSection() {
             {
               opacity: 1,
               y: 0,
-              duration: 0.46,
-              stagger: 0.07,
+              duration: 0.38,
+              stagger: 0.05,
               ease: 'power3.out',
               clearProps: 'transform',
             },
-            0.28,
+            0.16,
+          );
+        }
+        if (firstCardSlot) {
+          introTl.to(
+            firstCardSlot,
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.54,
+              ease: 'power3.out',
+              clearProps: 'transform',
+            },
+            0.2,
           );
         }
         if (cta) {
           introTl.to(
             cta,
-            { opacity: 1, y: 0, duration: 0.48, ease: 'power3.out', clearProps: 'transform' },
-            0.44,
+            { opacity: 1, y: 0, duration: 0.38, ease: 'power3.out', clearProps: 'transform' },
+            0.26,
           );
         }
 
@@ -197,15 +217,15 @@ export function SelectedWorkSection() {
       ref={sectionRef}
       id="work"
       aria-label="Selected Work"
-      className="relative z-10 -mt-[100svh] w-full bg-[#F7F1E7] text-[#302119]"
+      className="relative z-10 -mt-[104svh] w-full bg-[#F7F1E7] text-[#302119]"
     >
       <InteractiveWorkBackdrop />
 
       <div className="relative z-10">
-        {/* 100svh intro aligns 1:1 with HeroSection's bright circular portal handoff */}
+        {/* Compact Work intro keeps SURAKSHIT rising directly inside the Hero cream-circle reveal */}
         <div
           ref={introWrapRef}
-          className="flex min-h-[92svh] flex-col justify-center px-5 py-24 sm:px-8 lg:px-14"
+          className="flex flex-col justify-center px-5 pb-12 pt-[11svh] sm:px-8 sm:pb-14 lg:px-14 lg:pb-16"
         >
           <WorkThresholdContent animated />
         </div>
