@@ -4,6 +4,7 @@ import { SelectedWorkSection } from '@/components/SelectedWorkSection';
 import { AboutSection } from '@/components/about/AboutSection';
 import { EditorialAboutToToolkitTransition } from '@/components/EditorialAboutToToolkitTransition';
 import { ToolkitSection } from '@/components/ToolkitSection';
+import { ContactSection } from '@/components/ContactSection';
 
 export default function HomePage() {
   return (
@@ -15,6 +16,7 @@ export default function HomePage() {
         <AboutSection />
         <EditorialAboutToToolkitTransition />
         <ToolkitSection />
+        <ContactSection />
       </main>
     </>
   );
