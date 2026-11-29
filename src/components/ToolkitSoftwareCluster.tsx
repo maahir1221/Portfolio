@@ -1,9 +1,16 @@
 'use client';
 
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PORTFOLIO_CONFIG } from '@/data/portfolio';
 import { useLiquidGlass } from '@/components/LiquidGlassSurface';
 import { ToolkitShaderEnvironment } from '@/components/ToolkitShaderEnvironment';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const useIsomorphicLayoutEffect =
+  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 type SoftwareItem = (typeof PORTFOLIO_CONFIG)['toolkit']['softwareCluster']['items'][number];
 type SoftwareTechId = SoftwareItem['id'];
@@ -129,8 +136,6 @@ interface ArchitecturalGlassObjectProps {
   haloSize?: number;
   isActive: boolean;
   hasOtherActive: boolean;
-  enterIndex: number;
-  entered: boolean;
   onSelect: (id: SoftwareTechId) => void;
   onArrowNav: (id: SoftwareTechId, dir: 1 | -1) => void;
   buttonRef: (el: HTMLButtonElement | null) => void;
@@ -149,8 +154,6 @@ function ArchitecturalGlassObject({
   haloSize = 155,
   isActive,
   hasOtherActive,
-  enterIndex,
-  entered,
   onSelect,
   onArrowNav,
   buttonRef,
@@ -200,17 +203,14 @@ function ArchitecturalGlassObject({
       onFocus={() => onSelect(item.id)}
       onKeyDown={handleKeyDown}
       aria-pressed={isActive}
-      style={{
-        borderRadius,
-        transitionDelay: entered ? `${enterIndex * 40}ms` : '0ms',
-      }}
+      style={{ borderRadius }}
       className={`about-glass-interactive liquid-glass-card liquid-glass-halo group block cursor-pointer text-left transition-[transform,opacity,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:scale-[1.014] hover:opacity-100 motion-reduce:transition-none motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#789B9A] ${
         isActive
           ? 'opacity-100 -translate-y-0.5 scale-[1.01] ring-1 ring-[#789B9A]/65'
           : hasOtherActive
             ? 'opacity-[0.88]'
             : 'opacity-100'
-      } ${entered ? 'translate-y-0' : 'translate-y-3'} ${className}`}
+      } ${className}`}
     >
       <span aria-hidden="true" className="about-glass-sheen" />
       <div className="relative z-10 h-full w-full">{children}</div>
@@ -223,12 +223,12 @@ function ArchitecturalGlassObject({
  * Architectural two-wing composition (React frontend stack on the left/center,
  * separated FastAPI backend pillar on the right, and Git & GitHub infrastructure
  * beam along the lower foundation) set above a Muted Teal ShaderGradient field.
+ * Scroll-driven architectural assembly unfolds progressively on outer stage wrappers.
  */
 export function ToolkitSoftwareCluster() {
   const { softwareCluster } = PORTFOLIO_CONFIG.toolkit;
   const items = softwareCluster.items;
   const [activeId, setActiveId] = useState<SoftwareTechId>('react');
-  const [entered, setEntered] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef<Partial<Record<SoftwareTechId, HTMLButtonElement | null>>>({});
   const readoutTitleId = useId();
@@ -239,28 +239,135 @@ export function ToolkitSoftwareCluster() {
   >;
   const activeItem = byId[activeId];
 
-  useEffect(() => {
-    const el = rootRef.current;
-    if (!el) return;
-    const reduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || typeof IntersectionObserver === 'undefined') {
-      setEntered(true);
-      return;
-    }
+  useIsomorphicLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setEntered(true);
-          observer.disconnect();
-        }
+    const mm = gsap.matchMedia();
+
+    mm.add(
+      {
+        isDesktop: '(prefers-reduced-motion: no-preference) and (min-width: 1024px)',
+        isCompact: '(prefers-reduced-motion: no-preference) and (max-width: 1023px)',
       },
-      { threshold: 0.08 },
+      (matchCtx) => {
+        const isDesktop = Boolean(matchCtx.conditions?.isDesktop);
+        const header = root.querySelector<HTMLElement>('[data-sw-stage="header"]');
+        const reactStage = root.querySelector<HTMLElement>('[data-sw-stage="react"]');
+        const tsStage = root.querySelector<HTMLElement>('[data-sw-stage="typescript"]');
+        const jsStage = root.querySelector<HTMLElement>('[data-sw-stage="javascript"]');
+        const nextStage = root.querySelector<HTMLElement>('[data-sw-stage="nextjs"]');
+        const tailwindStage = root.querySelector<HTMLElement>('[data-sw-stage="tailwind"]');
+        const fastapiStage = root.querySelector<HTMLElement>('[data-sw-stage="fastapi"]');
+        const gitStage = root.querySelector<HTMLElement>('[data-sw-stage="git"]');
+
+        const animatedNodes = [
+          header,
+          reactStage,
+          tsStage,
+          jsStage,
+          nextStage,
+          tailwindStage,
+          fastapiStage,
+          gitStage,
+        ].filter((el): el is HTMLElement => Boolean(el));
+
+        const toggleWillChange = (active: boolean) => {
+          for (const el of animatedNodes) {
+            el.style.willChange = active ? 'transform, opacity' : 'auto';
+          }
+        };
+
+        const ctx = gsap.context(() => {
+          const stages: Array<{
+            el: HTMLElement | null;
+            from: gsap.TweenVars;
+            at: number;
+            duration: number;
+          }> = [
+            { el: header, from: { opacity: 0, y: 16 }, at: 0.0, duration: 0.22 },
+            // Stage 1: Foundation anchor (React architectural centerpiece)
+            { el: reactStage, from: { opacity: 0, y: 26, scale: 0.955 }, at: 0.06, duration: 0.28 },
+            // Stage 2: Type & Language layer (TypeScript crown + JavaScript left wing)
+            {
+              el: tsStage,
+              from: { opacity: 0, y: -18, x: -10, scale: 0.97 },
+              at: 0.2,
+              duration: 0.26,
+            },
+            {
+              el: jsStage,
+              from: { opacity: 0, x: -24, y: 12, scale: 0.97 },
+              at: 0.26,
+              duration: 0.26,
+            },
+            // Stage 3: Interface architecture & design system (Next.js + Tailwind)
+            {
+              el: nextStage,
+              from: { opacity: 0, y: 22, x: 10, scale: 0.97 },
+              at: 0.4,
+              duration: 0.26,
+            },
+            {
+              el: tailwindStage,
+              from: { opacity: 0, x: -20, scale: 0.96 },
+              at: 0.45,
+              duration: 0.25,
+            },
+            // Stage 4: Separated right backend wing (FastAPI)
+            {
+              el: fastapiStage,
+              from: { opacity: 0, x: 28, y: 18, scale: 0.965 },
+              at: 0.58,
+              duration: 0.27,
+            },
+            // Stage 5: Lower workflow foundation beam (Git & GitHub)
+            { el: gitStage, from: { opacity: 0, y: 20, scale: 0.97 }, at: 0.72, duration: 0.28 },
+          ];
+
+          const tl = gsap.timeline({
+            defaults: { ease: 'power2.out', force3D: true },
+            scrollTrigger: {
+              trigger: root,
+              start: isDesktop ? 'top 90%' : 'top 92%',
+              end: isDesktop ? 'top 14%' : 'bottom 88%',
+              scrub: 0.45,
+              refreshPriority: -1,
+              invalidateOnRefresh: true,
+              onToggle: ({ isActive }) => toggleWillChange(isActive),
+              onLeave: () => toggleWillChange(false),
+              onLeaveBack: () => toggleWillChange(false),
+            },
+          });
+
+          for (const stage of stages) {
+            if (!stage.el) continue;
+            tl.fromTo(
+              stage.el,
+              stage.from,
+              {
+                opacity: 1,
+                x: 0,
+                y: 0,
+                scale: 1,
+                duration: stage.duration,
+              },
+              stage.at,
+            );
+          }
+
+          // Ensure full normalized [0..1] duration even if any optional stage is absent
+          tl.to({}, { duration: 0.001 }, 1);
+        }, root);
+
+        return () => {
+          toggleWillChange(false);
+          ctx.revert();
+        };
+      },
     );
-    observer.observe(el);
-    return () => observer.disconnect();
+
+    return () => mm.revert();
   }, []);
 
   const handleArrowNav = (currentId: SoftwareTechId, dir: 1 | -1) => {
@@ -274,7 +381,10 @@ export function ToolkitSoftwareCluster() {
   return (
     <div ref={rootRef} data-toolkit-reveal="card" data-software-cluster className="relative w-full">
       {/* Compact Editorial Header + Fixed-Height Active Readout */}
-      <div className="grid grid-cols-1 items-end gap-6 lg:grid-cols-12 lg:gap-10">
+      <div
+        data-sw-stage="header"
+        className="grid grid-cols-1 items-end gap-6 lg:grid-cols-12 lg:gap-10"
+      >
         <div className="lg:col-span-6">
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5A7E7D]">
             {softwareCluster.eyebrow}
@@ -323,15 +433,16 @@ export function ToolkitSoftwareCluster() {
             {/* LEFT & CENTER ARCHITECTURAL FRONTEND WING */}
             <div className="flex w-full flex-col gap-4 sm:gap-5 lg:w-[624px] lg:shrink-0">
               {/* Upper Crown: TypeScript docked directly over React's left-center shoulder */}
-              <div className="sm:flex sm:items-center sm:justify-start lg:pl-[156px]">
+              <div
+                data-sw-stage="typescript"
+                className="sm:flex sm:items-center sm:justify-start lg:pl-[156px]"
+              >
                 <ArchitecturalGlassObject
                   item={byId.typescript}
                   borderRadius="24px"
                   haloSize={145}
                   isActive={activeId === 'typescript'}
                   hasOtherActive={activeId !== 'typescript'}
-                  enterIndex={1}
-                  entered={entered}
                   onSelect={setActiveId}
                   onArrowNav={handleArrowNav}
                   buttonRef={(el) => {
@@ -359,21 +470,23 @@ export function ToolkitSoftwareCluster() {
 
               {/* Core Mid-Tier: Secondary JavaScript flanked beside prominent React slab */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-12 sm:items-start sm:gap-5 lg:flex lg:items-start lg:gap-5">
-                <ArchitecturalGlassObject
-                  item={byId.javascript}
-                  borderRadius="24px"
-                  haloSize={135}
-                  isActive={activeId === 'javascript'}
-                  hasOtherActive={activeId !== 'javascript'}
-                  enterIndex={3}
-                  entered={entered}
-                  onSelect={setActiveId}
-                  onArrowNav={handleArrowNav}
-                  buttonRef={(el) => {
-                    buttonRefs.current.javascript = el;
-                  }}
+                <div
+                  data-sw-stage="javascript"
                   className="sm:col-span-5 lg:mt-8 lg:w-[186px] lg:shrink-0"
                 >
+                  <ArchitecturalGlassObject
+                    item={byId.javascript}
+                    borderRadius="24px"
+                    haloSize={135}
+                    isActive={activeId === 'javascript'}
+                    hasOtherActive={activeId !== 'javascript'}
+                    onSelect={setActiveId}
+                    onArrowNav={handleArrowNav}
+                    buttonRef={(el) => {
+                      buttonRefs.current.javascript = el;
+                    }}
+                    className="w-full"
+                  >
                   <div className="flex flex-col justify-between p-5">
                     <div className="flex items-center justify-between">
                       <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#302119]/10 bg-[#F7F1E7]/50">
@@ -397,22 +510,22 @@ export function ToolkitSoftwareCluster() {
                     </div>
                   </div>
                 </ArchitecturalGlassObject>
+                </div>
 
-                <ArchitecturalGlassObject
-                  item={byId.react}
-                  borderRadius="34px"
-                  haloSize={205}
-                  isActive={activeId === 'react'}
-                  hasOtherActive={activeId !== 'react'}
-                  enterIndex={0}
-                  entered={entered}
-                  onSelect={setActiveId}
-                  onArrowNav={handleArrowNav}
-                  buttonRef={(el) => {
-                    buttonRefs.current.react = el;
-                  }}
-                  className="min-h-[198px] sm:col-span-7 lg:flex-1 lg:min-h-[214px]"
-                >
+                <div data-sw-stage="react" className="sm:col-span-7 lg:flex-1">
+                  <ArchitecturalGlassObject
+                    item={byId.react}
+                    borderRadius="34px"
+                    haloSize={205}
+                    isActive={activeId === 'react'}
+                    hasOtherActive={activeId !== 'react'}
+                    onSelect={setActiveId}
+                    onArrowNav={handleArrowNav}
+                    buttonRef={(el) => {
+                      buttonRefs.current.react = el;
+                    }}
+                    className="w-full min-h-[198px] lg:min-h-[214px]"
+                  >
                   <div className="flex h-full flex-col justify-between p-6 sm:p-7">
                     <div className="flex items-start justify-between">
                       <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-[#302119]/10 bg-[#F7F1E7]/50">
@@ -437,25 +550,28 @@ export function ToolkitSoftwareCluster() {
                     </div>
                   </div>
                 </ArchitecturalGlassObject>
+                </div>
               </div>
 
               {/* Lower Frontend Tier: Styling capsule (Tailwind CSS) + coupled Next.js module */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-12 sm:items-start sm:gap-5 lg:flex lg:items-start lg:gap-5 lg:pl-[186px]">
-                <ArchitecturalGlassObject
-                  item={byId.tailwind}
-                  borderRadius="9999px"
-                  haloSize={135}
-                  isActive={activeId === 'tailwind'}
-                  hasOtherActive={activeId !== 'tailwind'}
-                  enterIndex={4}
-                  entered={entered}
-                  onSelect={setActiveId}
-                  onArrowNav={handleArrowNav}
-                  buttonRef={(el) => {
-                    buttonRefs.current.tailwind = el;
-                  }}
+                <div
+                  data-sw-stage="tailwind"
                   className="sm:col-span-6 lg:mt-2 lg:w-[222px] lg:shrink-0"
                 >
+                  <ArchitecturalGlassObject
+                    item={byId.tailwind}
+                    borderRadius="9999px"
+                    haloSize={135}
+                    isActive={activeId === 'tailwind'}
+                    hasOtherActive={activeId !== 'tailwind'}
+                    onSelect={setActiveId}
+                    onArrowNav={handleArrowNav}
+                    buttonRef={(el) => {
+                      buttonRefs.current.tailwind = el;
+                    }}
+                    className="w-full"
+                  >
                   <div className="flex items-center gap-3.5 px-5 py-3.5">
                     <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#302119]/10 bg-[#F7F1E7]/50">
                       <SoftwareIdentityMark id="tailwind" isActive={activeId === 'tailwind'} />
@@ -470,22 +586,22 @@ export function ToolkitSoftwareCluster() {
                     </div>
                   </div>
                 </ArchitecturalGlassObject>
+                </div>
 
-                <ArchitecturalGlassObject
-                  item={byId.nextjs}
-                  borderRadius="26px"
-                  haloSize={150}
-                  isActive={activeId === 'nextjs'}
-                  hasOtherActive={activeId !== 'nextjs'}
-                  enterIndex={2}
-                  entered={entered}
-                  onSelect={setActiveId}
-                  onArrowNav={handleArrowNav}
-                  buttonRef={(el) => {
-                    buttonRefs.current.nextjs = el;
-                  }}
-                  className="sm:col-span-6 lg:flex-1 lg:min-h-[116px]"
-                >
+                <div data-sw-stage="nextjs" className="sm:col-span-6 lg:flex-1">
+                  <ArchitecturalGlassObject
+                    item={byId.nextjs}
+                    borderRadius="26px"
+                    haloSize={150}
+                    isActive={activeId === 'nextjs'}
+                    hasOtherActive={activeId !== 'nextjs'}
+                    onSelect={setActiveId}
+                    onArrowNav={handleArrowNav}
+                    buttonRef={(el) => {
+                      buttonRefs.current.nextjs = el;
+                    }}
+                    className="w-full lg:min-h-[116px]"
+                  >
                   <div className="flex h-full flex-col justify-between p-5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#302119]/10 bg-[#F7F1E7]/50">
@@ -509,19 +625,21 @@ export function ToolkitSoftwareCluster() {
                     </div>
                   </div>
                 </ArchitecturalGlassObject>
+                </div>
               </div>
             </div>
 
             {/* SEPARATED RIGHT BACKEND WING: FastAPI isolated cleanly across architectural gap */}
-            <div className="border-t border-[#302119]/10 pt-5 lg:mt-16 lg:w-[254px] lg:shrink-0 lg:border-t-0 lg:pt-0">
+            <div
+              data-sw-stage="fastapi"
+              className="border-t border-[#302119]/10 pt-5 lg:mt-16 lg:w-[254px] lg:shrink-0 lg:border-t-0 lg:pt-0"
+            >
               <ArchitecturalGlassObject
                 item={byId.fastapi}
                 borderRadius="30px"
                 haloSize={170}
                 isActive={activeId === 'fastapi'}
                 hasOtherActive={activeId !== 'fastapi'}
-                enterIndex={5}
-                entered={entered}
                 onSelect={setActiveId}
                 onArrowNav={handleArrowNav}
                 buttonRef={(el) => {
@@ -557,15 +675,16 @@ export function ToolkitSoftwareCluster() {
           </div>
 
           {/* LOWER FOUNDATION INFRASTRUCTURE ELEMENT: Git & GitHub spanning quietly below */}
-          <div className="pt-1 sm:flex sm:justify-start lg:justify-center lg:pl-24">
+          <div
+            data-sw-stage="git"
+            className="pt-1 sm:flex sm:justify-start lg:justify-center lg:pl-24"
+          >
             <ArchitecturalGlassObject
               item={byId['git-github']}
               borderRadius="9999px"
               haloSize={155}
               isActive={activeId === 'git-github'}
               hasOtherActive={activeId !== 'git-github'}
-              enterIndex={6}
-              entered={entered}
               onSelect={setActiveId}
               onArrowNav={handleArrowNav}
               buttonRef={(el) => {

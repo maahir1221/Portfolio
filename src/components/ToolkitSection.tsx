@@ -5,6 +5,7 @@ import { PORTFOLIO_CONFIG } from '@/data/portfolio';
 import { ToolkitAiMlCluster } from '@/components/ToolkitAiMlCluster';
 import { ToolkitSoftwareCluster } from '@/components/ToolkitSoftwareCluster';
 import { ToolkitStudioCluster } from '@/components/ToolkitStudioCluster';
+import { CredentialAtelier } from '@/components/CredentialAtelier';
 
 /**
  * Restrained Toolkit section (#toolkit) placeholder aligned seamlessly at the
@@ -105,6 +106,10 @@ export function ToolkitSection() {
 
             <div className="border-t border-[#302119]/10 pt-12 sm:pt-14">
               <ToolkitStudioCluster />
+            </div>
+
+            <div className="border-t border-[#302119]/10 pt-12 sm:pt-14">
+              <CredentialAtelier />
             </div>
           </div>
         </div>

@@ -1,9 +1,16 @@
 'use client';
 
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PORTFOLIO_CONFIG } from '@/data/portfolio';
 import { useLiquidGlass } from '@/components/LiquidGlassSurface';
 import { ToolkitShaderEnvironment } from '@/components/ToolkitShaderEnvironment';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const useIsomorphicLayoutEffect =
+  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 type StudioItem = (typeof PORTFOLIO_CONFIG)['toolkit']['studioCluster']['items'][number];
 type StudioTechId = StudioItem['id'];
@@ -115,8 +122,6 @@ interface StudioGlassObjectProps {
   haloSize?: number;
   isActive: boolean;
   hasOtherActive: boolean;
-  enterIndex: number;
-  entered: boolean;
   onSelect: (id: StudioTechId) => void;
   onArrowNav: (id: StudioTechId, dir: 1 | -1) => void;
   buttonRef: (el: HTMLButtonElement | null) => void;
@@ -134,8 +139,6 @@ function StudioGlassObject({
   haloSize = 155,
   isActive,
   hasOtherActive,
-  enterIndex,
-  entered,
   onSelect,
   onArrowNav,
   buttonRef,
@@ -185,17 +188,14 @@ function StudioGlassObject({
       onFocus={() => onSelect(item.id)}
       onKeyDown={handleKeyDown}
       aria-pressed={isActive}
-      style={{
-        borderRadius,
-        transitionDelay: entered ? `${enterIndex * 45}ms` : '0ms',
-      }}
+      style={{ borderRadius }}
       className={`about-glass-interactive liquid-glass-card liquid-glass-halo group block cursor-pointer text-left transition-[transform,opacity,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:scale-[1.015] hover:opacity-100 motion-reduce:transition-none motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B77C83] ${
         isActive
           ? 'opacity-100 -translate-y-0.5 scale-[1.01] ring-1 ring-[#B77C83]/65'
           : hasOtherActive
             ? 'opacity-[0.88]'
             : 'opacity-100'
-      } ${entered ? 'translate-y-0' : 'translate-y-3'} ${className}`}
+      } ${className}`}
     >
       <span aria-hidden="true" className="about-glass-sheen" />
       <div className="relative z-10 h-full w-full">{children}</div>
@@ -208,12 +208,12 @@ function StudioGlassObject({
  * Asymmetric editorial design-studio composition anchored around Figma as a
  * creative canvas, paired with UI/UX Design, interactive Motion Design,
  * Canva, and 3D-inspired Blender over a Dusty Rose ShaderGradient environment.
+ * Driven smoothly by scroll-progress GSAP ScrollTrigger choreography on outer wrappers.
  */
 export function ToolkitStudioCluster() {
   const { studioCluster } = PORTFOLIO_CONFIG.toolkit;
   const items = studioCluster.items;
   const [activeId, setActiveId] = useState<StudioTechId>('figma');
-  const [entered, setEntered] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef<Partial<Record<StudioTechId, HTMLButtonElement | null>>>({});
   const readoutTitleId = useId();
@@ -224,28 +224,163 @@ export function ToolkitStudioCluster() {
   >;
   const activeItem = byId[activeId];
 
-  useEffect(() => {
-    const el = rootRef.current;
-    if (!el) return;
-    const reduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || typeof IntersectionObserver === 'undefined') {
-      setEntered(true);
-      return;
-    }
+  useIsomorphicLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setEntered(true);
-          observer.disconnect();
+    const mm = gsap.matchMedia();
+
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const header = root.querySelector<HTMLElement>('[data-st-stage="header"]');
+      const figmaStage = root.querySelector<HTMLElement>('[data-st-stage="figma"]');
+      const uiuxStage = root.querySelector<HTMLElement>('[data-st-stage="uiux"]');
+      const motionStage = root.querySelector<HTMLElement>('[data-st-stage="motion"]');
+      const canvaStage = root.querySelector<HTMLElement>('[data-st-stage="canva"]');
+      const blenderStage = root.querySelector<HTMLElement>('[data-st-stage="blender"]');
+      const tickTr = root.querySelector<HTMLElement>('[data-st-tick="tr"]');
+      const tickBl = root.querySelector<HTMLElement>('[data-st-tick="bl"]');
+      const motionCurve = root.querySelector<HTMLElement>('[data-st-motion-curve]');
+
+      const animatedNodes = [
+        header,
+        figmaStage,
+        uiuxStage,
+        motionStage,
+        canvaStage,
+        blenderStage,
+        tickTr,
+        tickBl,
+        motionCurve,
+      ].filter((el): el is HTMLElement => Boolean(el));
+
+      const toggleWillChange = (active: boolean) => {
+        for (const el of animatedNodes) {
+          el.style.willChange = active ? 'transform, opacity' : 'auto';
         }
-      },
-      { threshold: 0.08 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
+      };
+
+      const ctx = gsap.context(() => {
+        const tl = gsap.timeline({
+          defaults: { ease: 'power2.out', force3D: true },
+          scrollTrigger: {
+            trigger: root,
+            start: 'top 92%',
+            end: 'bottom 90%',
+            scrub: 0.45,
+            refreshPriority: -1,
+            invalidateOnRefresh: true,
+            onToggle: ({ isActive }) => toggleWillChange(isActive),
+            onLeave: () => toggleWillChange(false),
+            onLeaveBack: () => toggleWillChange(false),
+          },
+        });
+
+        // Header & editorial readout
+        if (header) {
+          tl.fromTo(header, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.24 }, 0.0);
+        }
+
+        // Stage 1: Creative focal point (Figma canvas + outward corner registration ticks)
+        if (figmaStage) {
+          tl.fromTo(
+            figmaStage,
+            { opacity: 0, scale: 0.93, y: 18 },
+            { opacity: 1, scale: 1, y: 0, duration: 0.3 },
+            0.06,
+          );
+        }
+        if (tickTr) {
+          tl.fromTo(
+            tickTr,
+            { opacity: 0, x: -7, y: 7 },
+            { opacity: 1, x: 0, y: 0, duration: 0.2 },
+            0.18,
+          );
+        }
+        if (tickBl) {
+          tl.fromTo(
+            tickBl,
+            { opacity: 0, x: 7, y: -7 },
+            { opacity: 1, x: 0, y: 0, duration: 0.2 },
+            0.18,
+          );
+        }
+
+        // Stage 2: Design language (UI/UX Design upper-left statement)
+        if (uiuxStage) {
+          tl.fromTo(
+            uiuxStage,
+            { opacity: 0, x: -22, y: 12, scale: 0.97 },
+            { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.3 },
+            0.24,
+          );
+        }
+
+        // Stage 3: Kinetic Motion Design (fluid diagonal arc + curve draw)
+        if (motionStage) {
+          tl.fromTo(
+            motionStage,
+            { opacity: 0, x: -34, y: 20, scale: 0.95, rotate: -1.6 },
+            {
+              opacity: 1,
+              x: 0,
+              y: 0,
+              scale: 1,
+              rotate: 0,
+              ease: 'power3.out',
+              duration: 0.32,
+            },
+            0.4,
+          );
+        }
+        if (motionCurve) {
+          tl.fromTo(
+            motionCurve,
+            { scaleX: 0.12, opacity: 0.25 },
+            { scaleX: 1, opacity: 1, ease: 'power2.out', duration: 0.26 },
+            0.49,
+          );
+        }
+
+        // Stage 4: Visual exploration (Canva lower balance card)
+        if (canvaStage) {
+          tl.fromTo(
+            canvaStage,
+            { opacity: 0, y: 22, x: 10, scale: 0.95 },
+            { opacity: 1, y: 0, x: 0, scale: 1, duration: 0.3 },
+            0.56,
+          );
+        }
+
+        // Stage 5: Dimensional exploration (Blender 3D upper-right form)
+        if (blenderStage) {
+          tl.fromTo(
+            blenderStage,
+            { opacity: 0, x: 24, y: -14, scale: 0.92, rotate: 1.5 },
+            {
+              opacity: 1,
+              x: 0,
+              y: 0,
+              scale: 1,
+              rotate: 0,
+              ease: 'power2.out',
+              duration: 0.32,
+            },
+            0.68,
+          );
+        }
+
+        // Anchor full normalized [0..1] duration
+        tl.to({}, { duration: 0.001 }, 1);
+      }, root);
+
+      return () => {
+        toggleWillChange(false);
+        ctx.revert();
+      };
+    });
+
+    return () => mm.revert();
   }, []);
 
   const handleArrowNav = (currentId: StudioTechId, dir: 1 | -1) => {
@@ -259,7 +394,10 @@ export function ToolkitStudioCluster() {
   return (
     <div ref={rootRef} data-toolkit-reveal="card" data-studio-cluster className="relative w-full">
       {/* Compact Editorial Studio Header + Fixed-Height Active Readout */}
-      <div className="grid grid-cols-1 items-end gap-6 lg:grid-cols-12 lg:gap-10">
+      <div
+        data-st-stage="header"
+        className="grid grid-cols-1 items-end gap-6 lg:grid-cols-12 lg:gap-10"
+      >
         <div className="lg:col-span-6">
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#9B5E65]">
             {studioCluster.eyebrow}
@@ -305,21 +443,20 @@ export function ToolkitStudioCluster() {
           className="mx-auto grid w-full grid-cols-1 items-start gap-4 sm:grid-cols-2 sm:gap-5 lg:w-fit lg:grid-cols-[296px_384px_228px] lg:gap-5"
         >
           {/* 1. Editorial Design Discipline: UI/UX Design (upper-left statement) */}
-          <StudioGlassObject
-            item={byId['ui-ux-design']}
-            borderRadius="28px"
-            haloSize={165}
-            isActive={activeId === 'ui-ux-design'}
-            hasOtherActive={activeId !== 'ui-ux-design'}
-            enterIndex={1}
-            entered={entered}
-            onSelect={setActiveId}
-            onArrowNav={handleArrowNav}
-            buttonRef={(el) => {
-              buttonRefs.current['ui-ux-design'] = el;
-            }}
-            className="min-h-[168px] lg:col-start-1 lg:row-start-1 lg:mt-2 lg:min-h-[176px]"
-          >
+          <div data-st-stage="uiux" className="lg:col-start-1 lg:row-start-1 lg:mt-2">
+            <StudioGlassObject
+              item={byId['ui-ux-design']}
+              borderRadius="28px"
+              haloSize={165}
+              isActive={activeId === 'ui-ux-design'}
+              hasOtherActive={activeId !== 'ui-ux-design'}
+              onSelect={setActiveId}
+              onArrowNav={handleArrowNav}
+              buttonRef={(el) => {
+                buttonRefs.current['ui-ux-design'] = el;
+              }}
+              className="w-full min-h-[168px] lg:min-h-[176px]"
+            >
             <div className="flex h-full flex-col justify-between p-6">
               <div className="flex items-center justify-between gap-3">
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#302119]/10 bg-[#F7F1E7]/50">
@@ -347,33 +484,38 @@ export function ToolkitStudioCluster() {
               </div>
             </div>
           </StudioGlassObject>
+          </div>
 
           {/* 2. Dominant Centerpiece: Figma (creative design-canvas anchor) */}
-          <StudioGlassObject
-            item={byId.figma}
-            borderRadius="36px"
-            haloSize={210}
-            isActive={activeId === 'figma'}
-            hasOtherActive={activeId !== 'figma'}
-            enterIndex={0}
-            entered={entered}
-            onSelect={setActiveId}
-            onArrowNav={handleArrowNav}
-            buttonRef={(el) => {
-              buttonRefs.current.figma = el;
-            }}
-            className="min-h-[224px] sm:col-span-2 lg:col-start-2 lg:col-span-1 lg:row-start-1 lg:row-span-2 lg:mt-10 lg:min-h-[258px]"
+          <div
+            data-st-stage="figma"
+            className="sm:col-span-2 lg:col-start-2 lg:col-span-1 lg:row-start-1 lg:row-span-2 lg:mt-10"
           >
-            <div className="relative flex h-full flex-col justify-between p-7">
-              {/* Minimal studio canvas corner registration ticks (editorial frame gesture, not app chrome) */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute right-5 top-5 h-3 w-3 border-r border-t border-[#302119]/22"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-5 left-5 h-3 w-3 border-b border-l border-[#302119]/22"
-              />
+            <StudioGlassObject
+              item={byId.figma}
+              borderRadius="36px"
+              haloSize={210}
+              isActive={activeId === 'figma'}
+              hasOtherActive={activeId !== 'figma'}
+              onSelect={setActiveId}
+              onArrowNav={handleArrowNav}
+              buttonRef={(el) => {
+                buttonRefs.current.figma = el;
+              }}
+              className="w-full min-h-[224px] lg:min-h-[258px]"
+            >
+              <div className="relative flex h-full flex-col justify-between p-7">
+                {/* Minimal studio canvas corner registration ticks (editorial frame gesture, not app chrome) */}
+                <span
+                  aria-hidden="true"
+                  data-st-tick="tr"
+                  className="pointer-events-none absolute right-5 top-5 h-3 w-3 border-r border-t border-[#302119]/22"
+                />
+                <span
+                  aria-hidden="true"
+                  data-st-tick="bl"
+                  className="pointer-events-none absolute bottom-5 left-5 h-3 w-3 border-b border-l border-[#302119]/22"
+                />
 
               <div className="flex items-start justify-between pr-2">
                 <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-[#302119]/10 bg-[#F7F1E7]/50">
@@ -398,23 +540,23 @@ export function ToolkitStudioCluster() {
               </div>
             </div>
           </StudioGlassObject>
+          </div>
 
           {/* 3. Upper-Right Dimensional Specimen: Blender (3D exploration) */}
-          <StudioGlassObject
-            item={byId.blender}
-            borderRadius="32px"
-            haloSize={155}
-            isActive={activeId === 'blender'}
-            hasOtherActive={activeId !== 'blender'}
-            enterIndex={2}
-            entered={entered}
-            onSelect={setActiveId}
-            onArrowNav={handleArrowNav}
-            buttonRef={(el) => {
-              buttonRefs.current.blender = el;
-            }}
-            className="min-h-[168px] lg:col-start-3 lg:row-start-1 lg:min-h-[188px]"
-          >
+          <div data-st-stage="blender" className="lg:col-start-3 lg:row-start-1">
+            <StudioGlassObject
+              item={byId.blender}
+              borderRadius="32px"
+              haloSize={155}
+              isActive={activeId === 'blender'}
+              hasOtherActive={activeId !== 'blender'}
+              onSelect={setActiveId}
+              onArrowNav={handleArrowNav}
+              buttonRef={(el) => {
+                buttonRefs.current.blender = el;
+              }}
+              className="w-full min-h-[168px] lg:min-h-[188px]"
+            >
             <div className="flex h-full flex-col justify-between p-5 sm:p-6">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-[#302119]/10 bg-[#F7F1E7]/50">
@@ -439,67 +581,78 @@ export function ToolkitStudioCluster() {
               </div>
             </div>
           </StudioGlassObject>
+          </div>
 
           {/* 4. Lower-Left Kinetic Capsule: Motion Design (subtle timing & curve feedback) */}
-          <StudioGlassObject
-            item={byId['motion-design']}
-            borderRadius="9999px"
-            haloSize={155}
-            isActive={activeId === 'motion-design'}
-            hasOtherActive={activeId !== 'motion-design'}
-            enterIndex={3}
-            entered={entered}
-            onSelect={setActiveId}
-            onArrowNav={handleArrowNav}
-            buttonRef={(el) => {
-              buttonRefs.current['motion-design'] = el;
-            }}
+          <div
+            data-st-stage="motion"
             className="lg:col-start-1 lg:row-start-2 lg:mt-4 lg:w-[286px] lg:justify-self-end"
           >
-            <div className="flex items-center justify-between gap-3 px-5 py-4">
-              <div className="flex items-center gap-3.5">
-                <span className="inline-flex h-10 w-11 items-center justify-center rounded-full border border-[#302119]/10 bg-[#F7F1E7]/50">
-                  <StudioIdentityMark
-                    id="motion-design"
-                    isActive={activeId === 'motion-design'}
-                  />
-                </span>
-                <div>
-                  <span className="block whitespace-nowrap text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#493326]/70">
-                    {byId['motion-design'].category}
+            <StudioGlassObject
+              item={byId['motion-design']}
+              borderRadius="9999px"
+              haloSize={155}
+              isActive={activeId === 'motion-design'}
+              hasOtherActive={activeId !== 'motion-design'}
+              onSelect={setActiveId}
+              onArrowNav={handleArrowNav}
+              buttonRef={(el) => {
+                buttonRefs.current['motion-design'] = el;
+              }}
+              className="w-full"
+            >
+              <div className="flex items-center justify-between gap-3 px-5 py-4">
+                <div className="flex items-center gap-3.5">
+                  <span className="inline-flex h-10 w-11 items-center justify-center rounded-full border border-[#302119]/10 bg-[#F7F1E7]/50">
+                    <StudioIdentityMark
+                      id="motion-design"
+                      isActive={activeId === 'motion-design'}
+                    />
                   </span>
-                  <span className="font-editorial block whitespace-nowrap text-[1.45rem] font-medium leading-tight tracking-[-0.02em] text-[#302119]">
-                    {byId['motion-design'].name}
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className={`mt-1 block h-[1.5px] w-16 origin-left rounded-full bg-[#B77C83]/65 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:transform-none ${
-                      activeId === 'motion-design'
-                        ? 'scale-x-100'
-                        : 'scale-x-50 group-hover:scale-x-100'
-                    }`}
-                  />
+                  <div>
+                    <span className="block whitespace-nowrap text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#493326]/70">
+                      {byId['motion-design'].category}
+                    </span>
+                    <span className="font-editorial block whitespace-nowrap text-[1.45rem] font-medium leading-tight tracking-[-0.02em] text-[#302119]">
+                      {byId['motion-design'].name}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      data-st-motion-curve
+                      className="mt-1 block w-16 origin-left"
+                    >
+                      <span
+                        className={`block h-[1.5px] w-full origin-left rounded-full bg-[#B77C83]/65 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:transform-none ${
+                          activeId === 'motion-design'
+                            ? 'scale-x-100'
+                            : 'scale-x-50 group-hover:scale-x-100'
+                        }`}
+                      />
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
-          </StudioGlassObject>
+            </StudioGlassObject>
+          </div>
 
           {/* 5. Supporting Visual Craft Artifact: Canva (lower center-right balance) */}
-          <StudioGlassObject
-            item={byId.canva}
-            borderRadius="26px"
-            haloSize={140}
-            isActive={activeId === 'canva'}
-            hasOtherActive={activeId !== 'canva'}
-            enterIndex={4}
-            entered={entered}
-            onSelect={setActiveId}
-            onArrowNav={handleArrowNav}
-            buttonRef={(el) => {
-              buttonRefs.current.canva = el;
-            }}
+          <div
+            data-st-stage="canva"
             className="sm:col-span-2 sm:max-w-[260px] sm:justify-self-center lg:col-start-2 lg:col-span-2 lg:row-start-3 lg:ml-44 lg:w-[238px] lg:max-w-none lg:justify-self-start"
           >
+            <StudioGlassObject
+              item={byId.canva}
+              borderRadius="26px"
+              haloSize={140}
+              isActive={activeId === 'canva'}
+              hasOtherActive={activeId !== 'canva'}
+              onSelect={setActiveId}
+              onArrowNav={handleArrowNav}
+              buttonRef={(el) => {
+                buttonRefs.current.canva = el;
+              }}
+              className="w-full"
+            >
             <div className="flex items-center justify-between gap-4 px-5 py-4">
               <div className="flex items-center gap-3.5">
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#302119]/10 bg-[#F7F1E7]/50">
@@ -523,6 +676,7 @@ export function ToolkitStudioCluster() {
               </span>
             </div>
           </StudioGlassObject>
+          </div>
         </div>
       </div>
     </div>
