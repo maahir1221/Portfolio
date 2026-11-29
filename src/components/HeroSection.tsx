@@ -62,7 +62,13 @@ export function HeroSection() {
 
         // 1. Cinematic sequential letter-by-letter entrance:
         //    Complete MAAHIR fully before starting BHAVSAR after a short beat.
-        const entranceTl = gsap.timeline({ defaults: { force3D: true } });
+        const entranceTl = gsap.timeline({
+          defaults: { force3D: true },
+          onComplete: () => {
+            gsap.set([...firstLetters, ...lastLetters], { clearProps: 'willChange' });
+          },
+        });
+        gsap.set([...firstLetters, ...lastLetters], { willChange: 'transform, opacity' });
         entranceTl
           .fromTo(
             firstLetters,
@@ -218,10 +224,10 @@ export function HeroSection() {
         {/* Subtle warm Champagne & Dusty Rose glow harmonising with About section backdrop */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-[40%] -z-10 h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-90 blur-3xl sm:h-[700px] sm:w-[700px] lg:h-[780px] lg:w-[780px]"
+          className="pointer-events-none absolute left-1/2 top-[40%] -z-10 h-[620px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-90 sm:h-[780px] sm:w-[780px] lg:h-[870px] lg:w-[870px]"
           style={{
             background:
-              'radial-gradient(circle, rgba(232, 214, 185, 0.85) 0%, rgba(217, 154, 145, 0.25) 45%, rgba(247, 241, 231, 0) 74%)',
+              'radial-gradient(circle, rgba(232, 214, 185, 0.78) 0%, rgba(217, 154, 145, 0.23) 38%, rgba(232, 214, 185, 0.08) 60%, rgba(247, 241, 231, 0) 80%)',
           }}
         />
 
@@ -353,33 +359,29 @@ export function HeroSection() {
             </p>
           </div>
 
-          {/* Maahir Portrait Cutout Centered Over Circle (two-stage soft lower & side-corner feather) */}
+          {/* Maahir Portrait Cutout Centered Over Circle (composited lower & side-corner feather) */}
           <div
             ref={portraitRef}
             className="will-change-transform pointer-events-none relative z-[20] flex h-full w-full items-end justify-center lg:absolute lg:left-1/2 lg:top-[8.6%] lg:h-[clamp(540px,82.5svh,805px)] lg:w-auto lg:-translate-x-1/2"
             style={{
               maskImage:
-                'linear-gradient(to bottom, black 0%, black 68%, rgba(0,0,0,0.85) 78%, rgba(0,0,0,0.28) 90%, transparent 98%)',
+                'linear-gradient(to bottom, black 0%, black 68%, rgba(0,0,0,0.85) 78%, rgba(0,0,0,0.28) 90%, transparent 98%), radial-gradient(ellipse 62% 76% at 50% 40%, black 66%, rgba(0,0,0,0.68) 84%, transparent 98%)',
               WebkitMaskImage:
-                'linear-gradient(to bottom, black 0%, black 68%, rgba(0,0,0,0.85) 78%, rgba(0,0,0,0.28) 90%, transparent 98%)',
+                'linear-gradient(to bottom, black 0%, black 68%, rgba(0,0,0,0.85) 78%, rgba(0,0,0,0.28) 90%, transparent 98%), radial-gradient(ellipse 62% 76% at 50% 40%, black 66%, rgba(0,0,0,0.68) 84%, transparent 98%)',
+              maskComposite: 'intersect',
+              WebkitMaskComposite: 'source-in',
             }}
           >
-            <div
-              className="flex h-full w-auto max-w-full items-end justify-center"
-              style={{
-                maskImage:
-                  'radial-gradient(ellipse 62% 76% at 50% 40%, black 66%, rgba(0,0,0,0.68) 84%, transparent 98%)',
-                WebkitMaskImage:
-                  'radial-gradient(ellipse 62% 76% at 50% 40%, black 66%, rgba(0,0,0,0.68) 84%, transparent 98%)',
-              }}
-            >
-              <img
-                src={hero.portrait.src}
-                alt={hero.portrait.alt}
-                className="h-full w-auto max-w-full object-contain object-bottom select-none"
-                draggable={false}
-              />
-            </div>
+            <img
+              src={hero.portrait.src}
+              alt={hero.portrait.alt}
+              width={896}
+              height={1194}
+              decoding="async"
+              fetchPriority="high"
+              className="h-full w-auto max-w-full object-contain object-bottom select-none"
+              draggable={false}
+            />
           </div>
         </div>
 

@@ -78,20 +78,6 @@ html[data-theme='dark'],
   color: var(--glass-page-fg);
 }
 
-.liquid-glass-backdrop::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(46rem 42rem at 50% 42%, var(--glass-mesh-terracotta), transparent 64%),
-    radial-gradient(34rem 28rem at 50% 24%, var(--glass-mesh-terracotta-soft), transparent 60%),
-    radial-gradient(58rem 34rem at 16% 12%, var(--glass-mesh-coffee), transparent 65%),
-    radial-gradient(54rem 34rem at 86% 14%, var(--glass-mesh-espresso), transparent 65%),
-    radial-gradient(44rem 26rem at 50% 0%, var(--glass-mesh-sand), transparent 62%);
-}
-
 /* ─────────────────────────────────────────────────────────
    Panel tier — paired with SVG displacement refraction
    ───────────────────────────────────────────────────────── */
@@ -594,7 +580,7 @@ html[data-theme='dark'],
    ───────────────────────────────────────────────────────── */
 .solid-name-letter {
   color: #302119;
-  filter: drop-shadow(0 8px 18px rgba(48, 33, 25, 0.14));
+  text-shadow: 0 8px 18px rgba(48, 33, 25, 0.14);
 }
 
 @media (prefers-reduced-motion: reduce) {

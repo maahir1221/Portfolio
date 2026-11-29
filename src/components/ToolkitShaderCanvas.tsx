@@ -1,6 +1,7 @@
 'use client';
 
 import React, { Component, useEffect, useState } from 'react';
+import { useThree } from '@react-three/fiber';
 import { ShaderGradient, ShaderGradientCanvas } from '@shadergradient/react';
 
 interface ShaderErrorBoundaryProps {
@@ -92,6 +93,18 @@ const SHADER_PRESETS = {
   },
 } as const;
 
+function CanvasActivityController({ animate }: { animate: boolean }) {
+  const set = useThree((state) => state.set);
+  const invalidate = useThree((state) => state.invalidate);
+
+  useEffect(() => {
+    set({ frameloop: animate ? 'always' : 'never' });
+    invalidate();
+  }, [animate, set, invalidate]);
+
+  return null;
+}
+
 /**
  * Isolated WebGL / Three.js ShaderGradient layer dynamically loaded only when a
  * Toolkit collection approaches the viewport. Tuned per collection for organic
@@ -105,7 +118,7 @@ export default function ToolkitShaderCanvas({
 }: ToolkitShaderCanvasProps) {
   const [pixelDensity] = useState(() =>
     typeof window !== 'undefined'
-      ? Math.min(window.devicePixelRatio || 1, 1.25)
+      ? Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1 : 1.15)
       : 1,
   );
   const [ready, setReady] = useState(false);
@@ -140,6 +153,7 @@ export default function ToolkitShaderCanvas({
             pointerEvents: 'none',
           }}
         >
+          <CanvasActivityController animate={animate} />
           <ShaderGradient
             control="props"
             type="waterPlane"

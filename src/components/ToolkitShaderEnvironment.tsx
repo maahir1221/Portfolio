@@ -66,7 +66,7 @@ export function ToolkitShaderEnvironment({
   const [pageVisible, setPageVisible] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [webglFailed, setWebglFailed] = useState(false);
-  const canvasRootMargin = variant === 'aiml' ? '450px 0px' : '260px 0px';
+  const canvasRootMargin = variant === 'aiml' ? '520px 0px' : '320px 0px';
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -116,7 +116,7 @@ export function ToolkitShaderEnvironment({
       (entries) => {
         setIsVisible(entries.some((entry) => entry.isIntersecting));
       },
-      { rootMargin: '200px 0px', threshold: 0 },
+      { rootMargin: '60px 0px', threshold: 0 },
     );
 
     prefetchObserver.observe(el);

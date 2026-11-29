@@ -33,10 +33,13 @@
   margin: -0.16em -0.2em -0.22em;
 }
 
-/* Selective GPU layer promotion ONLY on parallaxing/active nodes */
+/* Selective GPU layer promotion ONLY on active in-view About section */
 .about-gpu-layer {
-  will-change: transform;
   transform: translate3d(0, 0, 0);
+}
+
+#about[data-ambient-paused='false'] .about-gpu-layer {
+  will-change: transform;
 }
 
 #about[data-ambient-paused='false'] [data-ambient-active='true'] .about-ambient-loop {

@@ -313,13 +313,17 @@ export function AboutSection() {
       }
     };
 
+    let resizeTimer: ReturnType<typeof setTimeout> | undefined;
     const onScroll = () => {
       if (!rafId) rafId = window.requestAnimationFrame(paint);
     };
 
     const onResize = () => {
-      measure();
-      onScroll();
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        measure();
+        onScroll();
+      }, 90);
     };
 
     measure();
@@ -339,6 +343,7 @@ export function AboutSection() {
     }
 
     return () => {
+      clearTimeout(resizeTimer);
       if (rafId) window.cancelAnimationFrame(rafId);
       ro?.disconnect();
       window.removeEventListener('scroll', onScroll);

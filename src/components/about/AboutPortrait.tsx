@@ -83,6 +83,7 @@ export function AboutPortrait({ src, alt, name, location }: AboutPortraitProps) 
             alt={alt}
             width={896}
             height={1194}
+            loading="lazy"
             decoding="async"
             className="about-portrait-img max-h-full w-auto max-w-full object-contain object-bottom select-none"
             draggable={false}

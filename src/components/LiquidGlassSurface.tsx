@@ -40,7 +40,7 @@ const GLASS_PRESET: LiquidGlassConfig = {
 };
 
 const SUPERSAMPLE = 2;
-const MAX_MAP_EDGE = 1400;
+const MAX_MAP_EDGE = 760;
 const BLUR_STD_PER_RADIUS = 0.35;
 
 interface FilterEntry {
@@ -52,6 +52,30 @@ interface FilterEntry {
 const filterCache = new Map<string, FilterEntry>();
 let sharedDefsSvg: SVGSVGElement | null = null;
 let nextFilterId = 0;
+
+// Cooperative 1-per-frame FIFO queue so deferred offscreen bakes never stall scroll frames
+const deferredBakeQueue: Array<() => void> = [];
+let deferredBakeRaf = 0;
+
+function flushNextDeferredBake() {
+  deferredBakeRaf = 0;
+  const next = deferredBakeQueue.shift();
+  if (next) next();
+  if (deferredBakeQueue.length > 0) {
+    deferredBakeRaf = requestAnimationFrame(flushNextDeferredBake);
+  }
+}
+
+function enqueueDeferredBake(task: () => void): () => void {
+  deferredBakeQueue.push(task);
+  if (!deferredBakeRaf) {
+    deferredBakeRaf = requestAnimationFrame(flushNextDeferredBake);
+  }
+  return () => {
+    const idx = deferredBakeQueue.indexOf(task);
+    if (idx !== -1) deferredBakeQueue.splice(idx, 1);
+  };
+}
 
 function isChromiumEngine(): boolean {
   if (typeof navigator === 'undefined') return false;
@@ -286,9 +310,12 @@ export function useLiquidGlass<T extends HTMLElement>(
     const parsedOverride = JSON.parse(serializedConfig) as Partial<LiquidGlassConfig>;
     let currentKey: string | null = null;
     let rafId = 0;
+    let cancelQueuedBake: (() => void) | null = null;
     let resizeDebounce: ReturnType<typeof setTimeout> | undefined;
+    let disposed = false;
 
     const rebuild = () => {
+      if (disposed) return;
       const w = Math.round(el.offsetWidth);
       const h = Math.round(el.offsetHeight);
       if (w < 2 || h < 2) return;
@@ -312,26 +339,77 @@ export function useLiquidGlass<T extends HTMLElement>(
       el.style.backdropFilter = `url(#${entry.id})`;
     };
 
-    const scheduleRebuild = () => {
+    const scheduleRebuild = (queued = false) => {
       cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(rebuild);
+      cancelQueuedBake?.();
+      cancelQueuedBake = null;
+      if (queued) {
+        cancelQueuedBake = enqueueDeferredBake(rebuild);
+      } else {
+        rafId = requestAnimationFrame(rebuild);
+      }
     };
 
     const onWindowResize = () => {
       clearTimeout(resizeDebounce);
-      resizeDebounce = setTimeout(scheduleRebuild, 180);
+      resizeDebounce = setTimeout(() => scheduleRebuild(false), 180);
     };
 
-    const ro = new ResizeObserver(scheduleRebuild);
-    ro.observe(el);
-    window.addEventListener('resize', onWindowResize, { passive: true });
-    scheduleRebuild();
+    const ro = new ResizeObserver(() => {
+      if (isActivated) scheduleRebuild(false);
+    });
+    let io: IntersectionObserver | null = null;
+    let isActivated = false;
+    let listenersAttached = false;
+
+    const activate = (queued: boolean) => {
+      if (isActivated) return;
+      isActivated = true;
+      if (io) {
+        io.disconnect();
+        io = null;
+      }
+      if (!listenersAttached) {
+        listenersAttached = true;
+        ro.observe(el);
+        window.addEventListener('resize', onWindowResize, { passive: true });
+      }
+      scheduleRebuild(queued);
+    };
+
+    const rect = el.getBoundingClientRect();
+    const preloadMarginPx = 900;
+    const isNearViewport =
+      rect.bottom >= -preloadMarginPx && rect.top <= window.innerHeight + preloadMarginPx;
+
+    if (isNearViewport || typeof IntersectionObserver === 'undefined') {
+      activate(false);
+    } else {
+      io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              activate(true);
+              break;
+            }
+          }
+        },
+        { rootMargin: `${preloadMarginPx}px 0px` },
+      );
+      io.observe(el);
+    }
 
     return () => {
+      disposed = true;
+      if (io) io.disconnect();
       ro.disconnect();
-      window.removeEventListener('resize', onWindowResize);
+      if (listenersAttached) {
+        window.removeEventListener('resize', onWindowResize);
+      }
       clearTimeout(resizeDebounce);
       cancelAnimationFrame(rafId);
+      cancelQueuedBake?.();
+      cancelQueuedBake = null;
       if (currentKey) {
         releaseFilter(currentKey);
         currentKey = null;

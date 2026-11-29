@@ -27,7 +27,7 @@ export function GlassNameTypography({
       <span
         key={`${kind}-${idx}`}
         data-letter={kind}
-        className="solid-name-letter inline-block will-change-transform"
+        className="solid-name-letter inline-block"
       >
         {char}
       </span>
