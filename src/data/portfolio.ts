@@ -236,4 +236,190 @@ export const PORTFOLIO_CONFIG = {
       },
     ],
   },
+  toolkit: {
+    eyebrow: '03 / TOOLKIT',
+    headlineLeading: 'The tools',
+    headlineMiddle: 'behind the',
+    headlineAccent: 'thinking.',
+    description:
+      'Languages, machine-learning frameworks, and interface craft brought together in practice.',
+    aiMlCluster: {
+      number: '01',
+      eyebrow: '01 / CORE COLLECTION',
+      title: 'AI & Machine Learning',
+      subtitle: 'Foundations for data-driven and intelligent systems.',
+      items: [
+        {
+          id: 'python',
+          name: 'Python',
+          role: 'Primary language',
+          monogram: 'Py',
+          tier: 'anchor',
+          description:
+            'Primary language used across my programming, data analysis and AI/ML learning and project work.',
+        },
+        {
+          id: 'numpy',
+          name: 'NumPy',
+          role: 'Numerical computing',
+          monogram: 'Np',
+          tier: 'secondary',
+          description:
+            'Numerical computing and foundational data manipulation for working with structured data and ML workflows.',
+        },
+        {
+          id: 'pandas',
+          name: 'Pandas',
+          role: 'Data analysis',
+          monogram: 'Pd',
+          tier: 'secondary',
+          description: 'Data manipulation, preprocessing and exploratory analysis.',
+        },
+        {
+          id: 'scikit-learn',
+          name: 'Scikit-learn',
+          role: 'Model training',
+          monogram: 'Sk',
+          tier: 'balanced',
+          description: 'Machine learning experimentation, model training and evaluation.',
+        },
+        {
+          id: 'machine-learning',
+          name: 'Machine Learning',
+          role: 'Domain focus',
+          monogram: 'ML',
+          tier: 'concept',
+          description:
+            'Exploring predictive modelling, data-driven systems and practical ML applications.',
+        },
+        {
+          id: 'artificial-intelligence',
+          name: 'Artificial Intelligence',
+          role: 'Core direction',
+          monogram: 'AI',
+          tier: 'concept',
+          description:
+            'Developing an understanding of intelligent systems and their practical applications.',
+        },
+      ],
+    },
+    softwareCluster: {
+      number: '02',
+      eyebrow: '02 / SOFTWARE & ARCHITECTURE',
+      title: 'Building the web.',
+      subtitle: 'Languages, frameworks and the architecture behind the experiences I build.',
+      items: [
+        {
+          id: 'react',
+          name: 'React',
+          category: 'UI Architecture',
+          monogram: 'Re',
+          tier: 'anchor',
+          description: 'Component-driven interface development.',
+        },
+        {
+          id: 'typescript',
+          name: 'TypeScript',
+          category: 'Typed Development',
+          monogram: 'Ts',
+          tier: 'structural',
+          description: 'Building structured and type-safe frontend applications.',
+        },
+        {
+          id: 'nextjs',
+          name: 'Next.js',
+          category: 'Web Framework',
+          monogram: 'Nx',
+          tier: 'structural',
+          description: 'Building modern full-stack web experiences.',
+        },
+        {
+          id: 'javascript',
+          name: 'JavaScript',
+          category: 'Core Language',
+          monogram: 'Js',
+          tier: 'secondary',
+          description: 'Interactive web experiences and application logic.',
+        },
+        {
+          id: 'tailwind',
+          name: 'Tailwind CSS',
+          category: 'Styling System',
+          monogram: 'Tw',
+          tier: 'supporting',
+          description: 'Utility-driven styling and responsive UI development.',
+        },
+        {
+          id: 'fastapi',
+          name: 'FastAPI',
+          category: 'Backend',
+          monogram: 'Fa',
+          tier: 'backend',
+          description: 'Developing Python APIs and backend services.',
+        },
+        {
+          id: 'git-github',
+          name: 'Git & GitHub',
+          category: 'Version Control',
+          monogram: 'Git',
+          tier: 'infrastructure',
+          description: 'Source management, version control and collaborative development workflows.',
+        },
+      ],
+    },
+    studioCluster: {
+      number: '03',
+      eyebrow: '03 / INTERFACES & MOTION',
+      title: 'Creative Studio',
+      subtitle:
+        'Interface design, visual exploration and motion that bring digital experiences to life.',
+      items: [
+        {
+          id: 'figma',
+          name: 'Figma',
+          category: 'Interface Design Tool',
+          monogram: 'Fg',
+          tier: 'anchor',
+          description:
+            'Component systems, interface layouts and interactive design prototyping.',
+        },
+        {
+          id: 'ui-ux-design',
+          name: 'UI/UX Design',
+          category: 'Design Discipline',
+          monogram: 'UX',
+          tier: 'discipline',
+          description:
+            'Shaping clear visual hierarchy, usability and thoughtful user flows.',
+        },
+        {
+          id: 'motion-design',
+          name: 'Motion Design',
+          category: 'Animation & Motion',
+          monogram: 'Mn',
+          tier: 'kinetic',
+          description:
+            'Expressive timing, spatial transitions and restrained interaction feedback.',
+        },
+        {
+          id: 'canva',
+          name: 'Canva',
+          category: 'Visual Design Tool',
+          monogram: 'Cv',
+          tier: 'supporting',
+          description:
+            'Rapid visual exploration, editorial compositions and presentation graphics.',
+        },
+        {
+          id: 'blender',
+          name: 'Blender',
+          category: '3D Creative Tool',
+          monogram: 'Bl',
+          tier: 'dimensional',
+          description:
+            'Spatial form exploration, lighting studies and lightweight 3D visuals.',
+        },
+      ],
+    },
+  },
 } as const;

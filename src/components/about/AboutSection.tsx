@@ -1001,43 +1001,55 @@ export function AboutSection() {
         >
           <span
             aria-hidden="true"
-            data-parallax="glyph"
-            data-parallax-range="48"
-            className="about-bg-glyph about-gpu-layer pointer-events-none absolute left-0 top-12 -z-10 font-light text-[clamp(14rem,28vw,26rem)] text-[#18252D]/[0.03]"
+            data-ch5-exit="glyph"
+            className="pointer-events-none absolute left-0 top-12 -z-10 inline-block"
           >
-            05
+            <span
+              data-parallax="glyph"
+              data-parallax-range="48"
+              className="about-bg-glyph about-gpu-layer inline-block font-light text-[clamp(14rem,28vw,26rem)] text-[#18252D]/[0.03]"
+            >
+              05
+            </span>
           </span>
 
           <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-12">
             <div data-reveal-group="chapter-05" className="lg:col-span-7">
-              <div data-parallax="badge" className="about-gpu-layer inline-block">
-                <div
-                  style={motionVars({ '--d': '0ms', '--rx': '-14px', '--ry': '12px', '--rdur': '600ms' })}
-                  className="about-reveal-item"
-                >
-                  <LiquidGlassSurface
-                    maxMapEdge={400}
-                    config={{ blurRadius: 0.9, edgeIntensity: 0.018, rimIntensity: 0.032 }}
-                    className="liquid-glass--light inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#18252D]"
+              <div data-ch5-exit="badge" className="inline-block">
+                <div data-parallax="badge" className="about-gpu-layer inline-block">
+                  <div
+                    style={motionVars({ '--d': '0ms', '--rx': '-14px', '--ry': '12px', '--rdur': '600ms' })}
+                    className="about-reveal-item"
                   >
-                    <span className="text-[#C46D4E]">Chapter {chapters[4].number}</span>
-                    <span className="text-[#18252D]/30">—</span>
-                    <span>{chapters[4].label}</span>
-                  </LiquidGlassSurface>
+                    <LiquidGlassSurface
+                      maxMapEdge={400}
+                      config={{ blurRadius: 0.9, edgeIntensity: 0.018, rimIntensity: 0.032 }}
+                      className="liquid-glass--light inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#18252D]"
+                    >
+                      <span className="text-[#C46D4E]">Chapter {chapters[4].number}</span>
+                      <span className="text-[#18252D]/30">—</span>
+                      <span>{chapters[4].label}</span>
+                    </LiquidGlassSurface>
+                  </div>
                 </div>
               </div>
 
               <h3 aria-label={chapters[4].headline} className="mt-10 text-[#18252D] sm:mt-12">
-                <span className="about-mask-wrap block">
-                  <span
-                    style={motionVars({ '--d': '80ms', '--dur': '840ms', '--ty': '36px' })}
-                    className="about-word font-editorial block text-[clamp(1.95rem,4.3vw,4.1rem)] font-light leading-[0.95] tracking-[0.02em] text-[#293A43]"
-                  >
-                    What can we
+                <span data-ch5-exit="intro-line" className="block">
+                  <span className="about-mask-wrap block">
+                    <span
+                      style={motionVars({ '--d': '80ms', '--dur': '840ms', '--ty': '36px' })}
+                      className="about-word font-editorial block text-[clamp(1.95rem,4.3vw,4.1rem)] font-light leading-[0.95] tracking-[0.02em] text-[#293A43]"
+                    >
+                      What can we
+                    </span>
                   </span>
                 </span>
 
-                <span className="mt-2 flex flex-wrap items-baseline gap-x-4 sm:mt-1 sm:gap-x-6 sm:pl-[4%]">
+                <span
+                  data-ch5-exit="headline"
+                  className="mt-2 flex flex-wrap items-baseline gap-x-4 sm:mt-1 sm:gap-x-6 sm:pl-[4%]"
+                >
                   <span className="about-mask-wrap">
                     <span
                       style={motionVars({
@@ -1081,45 +1093,49 @@ export function AboutSection() {
                 </span>
               </h3>
 
-              <div
-                style={motionVars({ '--d': '480ms', '--ry': '26px', '--rdur': '720ms' })}
-                className="about-reveal-item mt-10 max-w-xl border-l border-[#18252D]/16 pl-5 sm:mt-12 sm:pl-6"
-              >
-                <p className="text-base leading-[1.8] text-[#293A43] sm:text-lg">
-                  {chapters[4].narrative}
-                </p>
-              </div>
-
-              <div
-                style={motionVars({ '--d': '580ms', '--rx': '-14px', '--ry': '18px', '--rdur': '720ms' })}
-                className="about-reveal-item mt-8 flex items-center gap-4"
-              >
-                <span aria-hidden="true" className="h-px w-8 bg-[#C46D4E]/70" />
-                <p className="font-editorial text-2xl font-light italic tracking-[-0.01em] text-[#302119] sm:text-3xl">
-                  {chapters[4].closingStatement}
-                </p>
-              </div>
-
-              <div
-                style={motionVars({ '--d': '680ms', '--ry': '20px', '--rdur': '680ms' })}
-                className="about-reveal-item mt-9"
-              >
-                <a
-                  ref={ctaRef}
-                  href={contactHref}
-                  onClick={(e) => handleAnchorClick(e, contactHref)}
-                  className="about-glass-interactive liquid-glass liquid-glass--light liquid-glass--hover liquid-glass-halo group inline-flex items-center gap-3 rounded-full px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#18252D] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C46D4E]"
+              <div data-ch5-exit="narrative">
+                <div
+                  style={motionVars({ '--d': '480ms', '--ry': '26px', '--rdur': '720ms' })}
+                  className="about-reveal-item mt-10 max-w-xl border-l border-[#18252D]/16 pl-5 sm:mt-12 sm:pl-6"
                 >
-                  <span aria-hidden="true" className="about-glass-sheen" />
-                  <span className="relative z-10">{chapters[4].cta.label}</span>
-                  <span className="relative z-10 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#18252D] text-[#F7F1E7] transition-transform duration-300 ease-[cubic-bezier(0.14,1,0.26,1)] group-hover:scale-110 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                    <ArrowUpRight size={13} strokeWidth={2.2} aria-hidden="true" />
-                  </span>
-                </a>
+                  <p className="text-base leading-[1.8] text-[#293A43] sm:text-lg">
+                    {chapters[4].narrative}
+                  </p>
+                </div>
+              </div>
+
+              <div data-ch5-exit="closing">
+                <div
+                  style={motionVars({ '--d': '580ms', '--rx': '-14px', '--ry': '18px', '--rdur': '720ms' })}
+                  className="about-reveal-item mt-8 flex items-center gap-4"
+                >
+                  <span aria-hidden="true" className="h-px w-8 bg-[#C46D4E]/70" />
+                  <p className="font-editorial text-2xl font-light italic tracking-[-0.01em] text-[#302119] sm:text-3xl">
+                    {chapters[4].closingStatement}
+                  </p>
+                </div>
+
+                <div
+                  style={motionVars({ '--d': '680ms', '--ry': '20px', '--rdur': '680ms' })}
+                  className="about-reveal-item mt-9"
+                >
+                  <a
+                    ref={ctaRef}
+                    href={contactHref}
+                    onClick={(e) => handleAnchorClick(e, contactHref)}
+                    className="about-glass-interactive liquid-glass liquid-glass--light liquid-glass--hover liquid-glass-halo group inline-flex items-center gap-3 rounded-full px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#18252D] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C46D4E]"
+                  >
+                    <span aria-hidden="true" className="about-glass-sheen" />
+                    <span className="relative z-10">{chapters[4].cta.label}</span>
+                    <span className="relative z-10 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#18252D] text-[#F7F1E7] transition-transform duration-300 ease-[cubic-bezier(0.14,1,0.26,1)] group-hover:scale-110 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                      <ArrowUpRight size={13} strokeWidth={2.2} aria-hidden="true" />
+                    </span>
+                  </a>
+                </div>
               </div>
             </div>
 
-            <div className="lg:col-span-5">
+            <div data-ch5-exit="portrait" className="lg:col-span-5">
               <AboutPortrait
                 src={hero.portrait.src}
                 alt={hero.portrait.alt}

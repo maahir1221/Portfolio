@@ -122,9 +122,6 @@ function buildDisplacementMap(
       const edgeFall = Math.exp(-distPx * cfg.edgeDistance);
       const rimFall = Math.exp(-distPx * cfg.rimDistance);
       const baseFall = 1 - Math.exp(-distPx * cfg.baseDistance);
-      const baseComponent = cfg.warp ? baseFall * cfg.baseIntensity : 0;
-      const total = baseComponent + edgeFall * cfg.edgeIntensity + rimFall * cfg.rimIntensity;
-
       let nx = cx - 0.5;
       let ny = cy - 0.5;
       const len = Math.hypot(nx, ny);
@@ -132,6 +129,9 @@ function buildDisplacementMap(
         nx /= len;
         ny /= len;
       }
+
+      const baseComponent = cfg.warp ? baseFall * cfg.baseIntensity * Math.min(1, len * 2.2) : 0;
+      const total = baseComponent + edgeFall * cfg.edgeIntensity + rimFall * cfg.rimIntensity;
 
       const cornerNorm = Math.max(Math.min(cx, 1 - cx), Math.min(cy, 1 - cy)) * minDim;
       const corner = Math.exp(-cornerNorm * 0.3) * cfg.cornerBoost;
